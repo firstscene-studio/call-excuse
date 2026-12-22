@@ -35,13 +35,13 @@ const home=()=>new URL(root,location.href).href,here_=()=>town==='etc'?'':'t/'+t
 const norm=x=>x.toLowerCase().replace(/[^가-힣0-9a-z]/g,'');
 function known(k,name){const n=norm(name);if(n.length<2)return 0;for(const [a,c] of src(k).a){const m=norm(a);if(m===n||(n.length>2&&m.length>2&&(m.includes(n)||n.includes(m))))return c}return 0}
 function verdict(k,x){const z=src(k),p=WHO[who][0];if(x.ok)return `${p}도 같은 이름을 말했어요. AI ${z.of}곳 중 ${z.top[0].c}곳과 같아요.`;
-  const c=known(k,x.t);return c?`AI ${z.of}곳 중 ${c}곳도 이번 주에 말한 이름이에요.`:`이번 주 AI 답 ${z.of}개에 없는 이름. ${p}만 알아요.`}
-function setFix(k,v){const f=fixes();if(v)f[k]={...v,at:Date.now()};else delete f[k];store.set(fixKey(),f);cur=null;draw()}
+  const c=known(k,x.t);if(c&&x.c===0)return `AI가 따라왔어요. 이번 주에 ${c}곳이 ‘${x.t}’을 말하기 시작했어요.`.replace(/‘([^’]+)’을/,(m,n)=>`‘${n}’`+(bat(n)?'을':'를'));return c?`AI ${z.of}곳 중 ${c}곳도 이번 주에 말한 이름이에요.`:`이번 주 AI 답 ${z.of}개에 없는 이름. ${p}만 알아요.`}
+function setFix(k,v){const f=fixes();if(v)f[k]={...v,c:known(k,v.t),at:Date.now()};else delete f[k];store.set(fixKey(),f);cur=null;draw()}
 // 답장 링크 #a=mom~cafe:이름~hair-ok:이름 을 받아 수첩에 적는다
 function take(){
   const m=location.hash.match(/^#a=(\w+)~(.+)/);if(!m||!WHO[m[1]])return 0;
   who=m[1];store.set('who',who);const f=fixes();let n=0;
-  for(const x of m[2].split('~')){const [,s,ok,v]=x.match(/^(\w+?)(-ok)?:(.+)$/)||[];try{const t=decodeURIComponent(v||'').trim().slice(0,24);if(t&&KEY[s]){f[KEY[s]]={t,...(ok&&{ok:1}),at:Date.now()};n++}}catch{}}
+  for(const x of m[2].split('~')){const [,s,ok,v]=x.match(/^(\w+?)(-ok)?:(.+)$/)||[];try{const t=decodeURIComponent(v||'').trim().slice(0,24);if(t&&KEY[s]){f[KEY[s]]={t,...(ok&&{ok:1}),c:src(KEY[s])?known(KEY[s],t):0,at:Date.now()};n++}}catch{}}
   if(n)store.set(fixKey(),f);history.replaceState(null,'',location.pathname+location.search);return n;
 }
 async function out(text){
@@ -101,7 +101,7 @@ function draw(){
   if(!k){A.append(el('p','say','다 물어봤어요. 이제 수첩을 꺼내 쓰세요.'));cur=null;return}
   cur=k;const z=src(k),e=z.top[0],[sl,label]=ROWS[k],t=short(region().n),[a,b]=SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
   const tag=el('p','tag');tag.append(el('span','',label));if(L.length>1)tag.append(btn('','다른 걸 물을래요',()=>{const P=open.length>1?open:L;cur=P[(P.indexOf(k)+1)%P.length];draw()}));
-  const one=z.a.filter(x=>x[1]===1).length,w=el('p','src',`이번에 나온 이름 ${z.a.length}개 중 ${one}개는 AI 한 곳만 말했어요. `),g=el('a','',`AI ${z.of}곳 중 ${e.c}곳, ${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';w.append(g);
+  const one=z.a.filter(x=>x[1]===1).length,w=el('p','src',z.v?`지난주에 나온 ${t} ${label} ${z.v[0]}곳 중 ${z.v[1]}곳은 이번 주 AI 답에서 사라졌어요. `:`이번에 나온 이름 ${z.a.length}개 중 ${one}개는 AI 한 곳만 말했어요. `),g=el('a','',`AI ${z.of}곳 중 ${e.c}곳, ${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';w.append(g);
   const link=`${home()}${LOCALKEY(k)?here_()+sl:'q/'+sl}/#${who}`;
   const talk=btn('dial','카톡으로 묻기',async()=>{if(await out(`${say} ${b}\n${h?'여기 누르시면 바로 답하실 수 있어요.':'여기 누르면 바로 답할 수 있어.'}\n${link}`)&&!$('#note').textContent)tell('답장에 있는 링크를 누르면 수첩에 저절로 적혀요.')});
   const tel=store.get('tel',{})[who],call=el('a','dial line','전화로 묻기');call.href=tel?'tel:'+tel:'#tel';call.onclick=ev=>{if(!tel){ev.preventDefault();$('#telform').hidden=false;$('#tel').focus()}};
@@ -109,7 +109,9 @@ function draw(){
   const f=el('form');f.id='telform';f.hidden=true;f.innerHTML='<label for="tel">번호는 이 휴대폰에만 저장돼요</label><div><input id="tel" type="tel" autocomplete="off" inputmode="tel" placeholder="010-0000-0000"><button>저장</button></div>';
   f.onsubmit=ev=>{ev.preventDefault();const v=$('#tel').value.replace(/[^\d+]/g,'');if(v.length<8){$('#tel').focus();return}store.set('tel',{...store.get('tel',{}),[who]:v});draw()};
   const wx=weather(p,h,t),d=el('details');d.append(el('summary','','전화가 길어지면 날씨 얘기'),el('p','more',wx.say+' '+wx.then));
-  A.append(tag,el('p','say',say),el('p','then',b),two,f,w,d);
+  const pre=el('a','plain see',`${p}${ga} 받는 화면 먼저 보기`);pre.href=link+'~try';
+  A.append(tag,el('p','say',say),el('p','then',b),two,f,pre,w,d);
+  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);if(last&&day>0)$('.lead').textContent=`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${label} 하나만 물어보세요.`;
   if(e.x){const q=el('details');q.append(el('summary','','AI가 한 말'),el('p','',`${e.x.m}: “${e.x.t}”`));A.append(q)}
 }
 const LOCALKEY=k=>k.includes('-');

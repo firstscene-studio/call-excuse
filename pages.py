@@ -23,7 +23,8 @@ def short(r):
     return re.sub('(특별자치시|특별자치도|광역시|시)$','',n)
 def line(r):
     k,z=next(iter(r['t'].items()));e=z['top'][0];o=sum(c==1 for _,c in z['a'])
-    return f"<p class=\"say\">엄마, AI {z['of']}곳에 {h(short(r))} {LEAF[k]} 추천을 물어보니까 {e['c']}곳이 ‘{h(e['n'])}’ 얘기를 하더라. 가 봤어?</p><p class=\"src\">이번에 나온 이름 {len(z['a'])}개 중 {o}개는 AI 한 곳만 말했어요. <a href=\"{GR}q/{z['s']}\">{z['w']} 주 GenRank.com</a></p>"
+    v=z.get('v');fact=f"지난주에 나온 {h(short(r))} 카페 {v[0]}곳 중 {v[1]}곳은 이번 주 AI 답에서 사라졌어요." if v else f"이번에 나온 이름 {len(z['a'])}개 중 {o}개는 AI 한 곳만 말했어요."
+    return f"<p class=\"say\">엄마, AI {z['of']}곳에 {h(short(r))} {LEAF[k]} 추천을 물어보니까 {e['c']}곳이 ‘{h(e['n'])}’ 얘기를 하더라. 가 봤어?</p><p class=\"src\">{fact} <a href=\"{GR}q/{z['s']}\">{z['w']} 주 GenRank.com</a></p>"
 def names(r):
     out=f"<section id=\"names\"><h2>이번 주 AI가 말한 {h(full(r))}</h2><dl>"
     for k,z in r['t'].items():
@@ -48,7 +49,9 @@ def main():
     dump('data.json',{'week':J['week'],'nat':J['nat'],'r':[{k:r[k] for k in 'snpg'} for r in R]})
     for r in R: dump(f"d/{r['s']}.json",r['t'])
     moved=f"<li>지난주에 제일 많이 나온 카페가 이번 주에 바뀐 동네는 <b>{f['prev']}곳 중 {f['moved']}곳</b>입니다. 이번 주 이름의 {f['fresh']}%는 지난주 답에 없던 이름입니다.</li>" if f.get('prev') else ''
-    found=f"<section id=\"found\"><h2>AI는 우리 동네를 얼마나 알까</h2><p>AI 여섯 곳에 {f['towns']}개 동네 카페를 물었습니다.</p><ul><li>나온 이름 {f['names']:,}개 중 <b>{pc}%는 AI 한 곳만</b> 말했습니다.</li><li>여섯 곳이 다 같은 카페를 말한 동네는 <b>{', '.join(f['all']) or '한 곳도 없습니다'}</b>{'뿐입니다.' if f['all'] else ''}</li>{moved}</ul><p>그래서 거기 사는 분께 물어봐야 합니다. <a href=\"{GR}c/places-cafes\">GenRank.com 카페 분야</a>, {J['week']} 주 측정. 이름은 GenRank.com이 같은 곳으로 묶은 기준입니다.</p></section>"
+    lost=f"AI가 말하는 카페는 일주일이면 {round(100-100*f['again']/f['said'])}%가 바뀝니다" if f.get('said') else 'AI는 우리 동네를 얼마나 알까'
+    how=f"{f['towns']}개 동네 카페를 일주일 뒤 같은 AI에게 다시 물었습니다. 지난주에 말한 이름 {f['said']:,}번 가운데 {f['again']:,}번만 다시 나왔습니다." if f.get('said') else f"AI 여섯 곳에 {f['towns']}개 동네 카페를 물었습니다."
+    found=f"<section id=\"found\"><h2>{lost}</h2><p>{how}</p><ul><li>나온 이름 {f['names']:,}개 중 <b>{pc}%는 AI 한 곳만</b> 말했습니다.</li><li>여섯 곳이 다 같은 카페를 말한 동네는 <b>{', '.join(f['all']) or '한 곳도 없습니다'}</b>{'뿐입니다.' if f['all'] else ''}</li>{moved}</ul><p>엄마가 다니는 집은 일주일 만에 바뀌지 않습니다. 그래서 엄마께 물어봅니다. <a href=\"{GR}c/places-cafes\">GenRank.com 카페 분야</a>, {J['week']} 주 측정. 이름은 GenRank.com이 같은 곳으로 묶은 기준입니다.</p></section>"
     y,a,b=J['week'].split('-');week=f'{y}년 {int(a)}월 {int(b)}일 주'
     def page(path,**v):
         s=re.sub(r'\{\{(\w+)\}\}',lambda m:v[m[1]],T);write(path,s)
@@ -61,7 +64,7 @@ def main():
     page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 단골 수첩',desc='AI가 적은 동네 가게 이름을 핑계로 부모님께 카톡이나 전화로 묻고, 진짜 단골집을 수첩에 모읍니다. 답장 링크를 누르면 저절로 적힙니다.',url=URL,img=URL+'og/home.png',root='./',ai=h(m['t']['places-cafes']['top'][0]['n']),town='',week=week,first=line(m),names=found,towns=towns('./'))
     for r in R:
         n=full(r);e=next(iter(r['t'].values()))['top'][0]['n'];og(f"og/{r['s']}.png",'전화할 핑계',f'AI가 모르는 {n} 단골집을 물어보세요',e)
-        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 단골집 물어보기 | 전화할 핑계',desc=h(f'AI는 ‘{e}’부터 말합니다. {n} 사시는 부모님께 진짜 단골 카페, 미용실, 한의원, 꽃집을 물어서 수첩에 적어 두세요.'),url=f"{URL}t/{r['s']}/",img=f"{URL}og/{r['s']}.png",root='../../',ai=h(e),town=r['s'],week=week,first=line(r),names=names(r)+found,towns=towns('../../'))
+        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 단골집 물어보기 | 전화할 핑계',desc=h(f'AI는 ‘{e}’부터 말합니다. {n} 사시는 부모님께 진짜 단골 카페, 미용실, 한의원, 꽃집을 물어서 수첩에 적어 두세요.'),url=f"{URL}t/{r['s']}/",img=f"{URL}og/{r['s']}.png",root='../../',ai=h(e),town=r['s'],week=week,first=line(r),names=found+names(r),towns=towns('../../'))
     A=open(os.path.join(D,'ask.html'),encoding='utf-8').read();Q=[]
     def ask(path,k,z,root,img,town='',t='',back=''):
         e=z['top'][0];o=sum(c==1 for _,c in z['a']);about=ASK[k][1].format(t=t)

@@ -30,7 +30,7 @@ def top(q,n=3):
     for a in ok:
         for i,e in enumerate(a['entities']): first[e['slug']]=min(first.get(e['slug'],99),i)
     L=sorted(seen,key=lambda s:(-len(seen[s]),first[s]))
-    L=[s for s in L if len(seen[s])>=2 and not re.search(r'(거리|시장|동네|마을)$',nm[s])][:n]
+    L=[s for s in L if len(seen[s])>=2 and not re.search(r'(거리|시장|동네|마을)$|네이버|카카오맵|구글',nm[s])][:n]
     A=[[nm[s],len(seen[s])] for s in sorted(seen,key=lambda s:-len(seen[s]))]
     T=[(W.get(a['model_id'],a['model_id']),a['response_text']) for a in ok]
     return {'q':q['question']['text'],'s':q['question']['slug'],'w':q['week_start'],'of':len(ok),'top':[{'n':nm[s],'s':s,'c':len(seen[s]),'x':quote(T,nm[s])} for s in L],'a':A}
@@ -55,10 +55,19 @@ def found(out,now):
     n=sum(map(len,C.values()));one=sum(c==1 for x in C.values() for c in x.values())
     f={'towns':len(L),'names':n,'one':one,'all':[r['n'] for r in L if max(C[r['s']].values())==r['t'][k]['of']]}
     try:
-        P={s:names(q) for s,q in prev.main().items()};best=lambda x:{s for s,c in x.items() if c==max(x.values())}
+        Q=prev.main();P={s:names(q) for s,q in Q.items()};best=lambda x:{s for s,c in x.items() if c==max(x.values())}
         T=[r['s'] for r in L if P.get(r['s'])]
         f['prev']=len(T);f['moved']=sum(not best(C[s])&best(P[s]) for s in T)
         f['fresh']=round(100*sum(len(C[s].keys()-P[s].keys()) for s in T)/sum(len(C[s]) for s in T))
+        # 같은 AI가 지난주에 말한 이름을 이번 주에 또 말했나
+        by=lambda q:{a['model_id']:{e['slug'] for e in a['entities']} for a in q['responses'] if a['status']=='ok'}
+        said=again=0
+        for s in T:
+            A,B=by(Q[s]),by(now[s][k])
+            for m in A.keys()&B.keys(): said+=len(A[m]);again+=len(A[m]&B[m])
+        f['said'],f['again']=said,again
+        for r in L:
+            if r['s'] in T: r['t'][k]['v']=[len(P[r['s']]),len(P[r['s']].keys()-C[r['s']].keys())]
     except (Exception,SystemExit) as e: print('지난주 비교 생략',e)
     return f
 def main():

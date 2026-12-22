@@ -20,6 +20,7 @@ select option{font-weight:400;background:var(--page)}
 #got{margin:0 -18px;padding:14px 18px 6px;background:var(--page);border-top:1px solid var(--rule);border-bottom:2px solid var(--rule)}
 #got label{font-weight:800}
 #got .plain{margin:0;padding:10px 0}
+#ask .see{display:block;margin:0 0 6px;padding:8px 0;text-align:center}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 12px}
 .dial.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .more{font:700 18px/1.5 'Gowun Batang',serif;color:var(--ink)}
@@ -63,6 +64,7 @@ del.ai{text-decoration:line-through 3px var(--red)}
 #give{text-align:center}
 .ink{width:100%;margin-top:18px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
 #found{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
+#found h2{font-size:31px;line-height:1.25}
 #found p{margin:6px 0 0}
 #found ul{margin:8px 0;padding-left:1.1em}
 #found li{margin:6px 0;font-size:18px}
