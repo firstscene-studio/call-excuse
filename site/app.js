@@ -15,9 +15,9 @@ const SAY={
  'services-beauty-hair':(p,h,t,n,c)=>[`${p}, 머리는 어디서 ${h?'하세요':'해'}? AI ${c} 곳이 ${t} 미용실로 ‘${n}’을 ${h?'꼽던데요.':'꼽던데.'}`,h?'다니시는 데는 이름이 뭐예요?':'다니는 데는 이름이 뭐야?'],
  'services-events-florists':(p,h,t,n,c)=>[`${p}, ${t}에 ‘${n}’이라는 꽃집 ${h?'아세요':'알아'}? AI ${c} 곳이 거기를 ${h?'말하더라고요.':'말하더라.'}`,h?'꽃 사실 때는 어디로 가세요?':'꽃 살 때는 어디로 가?'],
  'services-health-oriental':(p,h,t,n,c)=>[`${p}, 요즘 허리는 좀 ${h?'어떠세요':'어때'}? AI ${c} 곳은 ${t} 한의원으로 ‘${n}’을 ${h?'말하던데요.':'말하던데.'}`,h?'다니시는 한의원은 어디예요?':'다니는 한의원은 어디야?'],
- trot:(p,h,t,n)=>[`${p}, 트로트 가수를 물어보니까 AI가 ‘${n}’을 제일 많이 ${h?'말한대요.':'말한대.'}`,h?'제일 좋아하시는 가수는 누구예요?':'제일 좋아하는 가수는 누구야?'],
- variety:(p,h,t,n)=>[`${p}, 가족끼리 볼 예능으로 AI가 ‘${n}’을 제일 많이 ${h?'꼽던데요.':'꼽던데.'}`,h?'요즘 제일 재밌게 보시는 건 뭐예요?':'요즘 제일 재밌게 보는 건 뭐야?'],
- kimchi:(p,h,t,n)=>[`${p}, AI가 사 먹는 김치로 ‘${n}’을 많이 ${h?'말하던데요.':'말하던데.'}`,h?'드셔 보신 것 중에는 뭐가 제일 나으세요?':'먹어 본 것 중에는 뭐가 제일 나아?']};
+ trot:(p,h,t,n,c,of)=>[`${p}, AI ${of} 곳에 트로트 가수를 물어보니까 ${c===of?'하나같이':c+' 곳이'} ‘${n}’을 ${h?'말하던데요.':'말하더라.'}`,h?'제일 좋아하시는 가수는 누구예요?':'제일 좋아하는 가수는 누구야?'],
+ variety:(p,h,t,n,c,of)=>[`${p}, 가족끼리 볼 예능을 물어보니까 AI ${of} 곳 중 ${c} 곳이 ‘${n}’을 ${h?'꼽던데요.':'꼽더라.'}`,h?'요즘 제일 재밌게 보시는 건 뭐예요?':'요즘 제일 재밌게 보는 건 뭐야?'],
+ kimchi:(p,h,t,n,c,of)=>[`${p}, 사 먹는 김치를 물어보니까 AI ${of} 곳 중 ${c} 곳이 ‘${n}’을 ${h?'말하던데요.':'말하더라.'}`,h?'드셔 보신 것 중에는 뭐가 제일 나으세요?':'먹어 본 것 중에는 뭐가 제일 나아?']};
 let D,who=store.get('who','mom'),{root,town:here}=document.body.dataset,town=here||store.get('town','mokpo'),T={},cur=null,sky=null;
 
 // 받침에 맞춰 조사 고치기: ‘이름’을/이라는
@@ -25,23 +25,27 @@ const bat=s=>{const c=s.replace(/[^가-힣0-9A-Za-z]/g,'').slice(-1);if(/[가-�
 const josa=t=>t.replace(/‘([^’]+)’(을|이라는)/g,(m,n,j)=>`‘${n}’`+(bat(n)?j:{을:'를',이라는:'라는'}[j]));
 
 const ETC={s:'etc',n:'목록에 없는 곳',p:null,g:null};
-const region=()=>D.r.find(r=>r.s===town)||ETC,short=n=>n==='목록에 없는 곳'?'거기':({'성남시 분당구':'분당','안양시 동안구':'안양'})[n]||n.replace(/(특별자치시|특별자치도|광역시|시|군|구)$/,m=>n.length>3||m!=='구'?'':m);
+const region=()=>D.r.find(r=>r.s===town)||ETC,short=({n,p})=>n===ETC.n?'거기':({'성남시 분당구':'분당','안양시 동안구':'안양'})[n]||(n.endsWith('구')?(p||'').replace(/(특별시|광역시)$/,'')+' '+n:n.replace(/(특별자치시|특별자치도|광역시|시)$/,''));
 // 고친 이름: 사람과 동네마다 따로 {갈래:{t:부모님이 말한 이름, ok:AI가 맞았나, at}}
 const fixKey=()=>'fix.'+who+'.'+town,fixes=()=>store.get(fixKey(),{});
 const src=k=>T[k]||D.nat[k];
 const live=()=>Object.keys(ROWS).filter(k=>src(k)&&src(k).top[0]);
 const home=()=>new URL(root,location.href).href,here_=()=>town==='etc'?'':'t/'+town+'/';
 // 부모님이 말한 이름을 이번 주 AI 답 전체에서 찾는다
-const norm=x=>x.toLowerCase().replace(/[^가-힣0-9a-z]/g,'');
-function known(k,name){const n=norm(name);if(n.length<2)return 0;for(const [a,c] of src(k).a){const m=norm(a);if(m===n||(n.length>2&&m.length>2&&(m.includes(n)||n.includes(m))))return c}return 0}
-function verdict(k,x){const z=src(k),p=WHO[who][0];if(x.ok)return `${p}도 같은 이름을 말했어요. AI ${z.of}곳 중 ${z.top[0].c}곳과 같아요.`;
-  const c=known(k,x.t);if(c&&x.c===0)return `AI가 따라왔어요. 이번 주에 ${c}곳이 ‘${x.t}’을 말하기 시작했어요.`.replace(/‘([^’]+)’을/,(m,n)=>`‘${n}’`+(bat(n)?'을':'를'));return c?`AI ${z.of}곳 중 ${c}곳도 이번 주에 말한 이름이에요.`:`이번 주 AI 답 ${z.of}개에 없는 이름. ${p}만 알아요.`}
+const norm=x=>{const a=x.toLowerCase().replace(/[^가-힣0-9a-z]/g,''),b=a.replace(/카페|커피|cafe|coffee/g,'');return b.length>1?b:a};
+function known(k,name){const n=norm(name);if(n.length<2)return 0;let best=0;for(const [a,c] of src(k).a){const m=norm(a);if(m===n)return c;if(!best&&n.length>2&&m.length>2&&(m.includes(n)||n.includes(m)))best=c}return best}
+function verdict(k,x){
+  const [p,ke]=WHO[who],of=src(k).of,c=known(k,x.t);
+  if(x.ok)return c?`${p}도 AI도 같은 이름을 말했어요. 이번 주 AI ${of}곳 중 ${c}곳.`:'지난번에는 AI도 말했는데 이번 주 AI 답에는 없어요.';
+  if(c)return x.c===0?`이번 주에는 AI ${c}곳도 이 이름을 말했어요. 전에는 ${p}${ke}만 들은 이름이에요.`:`AI ${of}곳 중 ${c}곳도 이번 주에 말한 이름이에요.`;
+  return `이번 주 AI 답 ${of}개를 다 찾아도 없어요. ${p}${ke}만 들은 이름이에요.`}
 function setFix(k,v){const f=fixes();if(v)f[k]={...v,c:known(k,v.t),at:Date.now()};else delete f[k];store.set(fixKey(),f);cur=null;draw()}
 // 답장 링크 #a=mom~cafe:이름~hair-ok:이름 을 받아 수첩에 적는다
 function take(){
-  const m=location.hash.match(/^#a=(\w+)~(.+)/);if(!m||!WHO[m[1]])return 0;
+  const m=location.hash.match(/^#a=(\w+)(\.etc)?~(.+)/);if(!m||!WHO[m[1]])return 0;
+  if(m[2]&&!here){town='etc';T={};store.set('town',town);$('#town').value=town}
   who=m[1];store.set('who',who);const f=fixes();let n=0;
-  for(const x of m[2].split('~')){const [,s,ok,v]=x.match(/^(\w+?)(-ok)?:(.+)$/)||[];try{const t=decodeURIComponent(v||'').trim().slice(0,24);if(t&&KEY[s]){f[KEY[s]]={t,...(ok&&{ok:1}),c:src(KEY[s])?known(KEY[s],t):0,at:Date.now()};n++}}catch{}}
+  for(const x of m[3].split('~')){const [,s,ok,v]=x.match(/^(\w+?)(-ok)?:(.+)$/)||[];try{const t=decodeURIComponent(v||'').trim().slice(0,24);const was=f[KEY[s]];if(t&&was&&was.t!==t&&!confirm(`${ROWS[KEY[s]][1]} 칸에 이미 적힌 이름: ${was.t}\n새로 온 이름: ${t}\n새 이름으로 바꿀까요?`)) continue;if(t&&KEY[s]){f[KEY[s]]={t,...(ok&&{ok:1}),c:src(KEY[s])?known(KEY[s],t):0,at:Date.now()};n++}}catch{}}
   if(n)store.set(fixKey(),f);history.replaceState(null,'',location.pathname+location.search);return n;
 }
 async function out(text){
@@ -58,8 +62,8 @@ function book(){
     if(!x){ln.append(btn('plain','물어보기',()=>{cur=k;draw();$('#ask').scrollIntoView({behavior:'smooth',block:'center'})}));box.append(row);continue}
     ln.append(el('span','pen',x.t));
     if(!x.ok){const w=el('p','was','AI는 ');w.append(el('del','ai',z.top[0].n));row.append(w)}
-    row.append(el('p','verdict',verdict(k,x)));
-    const u=el('p','acts');if(url){const a=el('a','',act);a.href=url(x.t,short(region().n));a.target='_blank';a.rel='noopener';u.append(a)}
+    const v=el('p','verdict',verdict(k,x)+' '),g=el('a','',`${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';v.append(g);row.append(v);
+    const u=el('p','acts');if(url){const a=el('a','',act);a.href=url(x.t,short(region()));a.target='_blank';a.rel='noopener';u.append(a)}
     const d=btn('','지우기',()=>setFix(k));d.setAttribute('aria-label',label+' 지우기');u.append(d);row.append(u);box.append(row)}
 }
 // 고친 쪽을 그림 한 장으로
@@ -68,9 +72,9 @@ async function page(){
   const fx=fixes(),L=live().filter(k=>fx[k]).map(k=>[k,ROWS[k][1]]),c=el('canvas'),g=c.getContext('2d'),W=1080,H=430+L.length*150+110;c.width=W;c.height=H;
   const fit=(t,f,s,w)=>{do{g.font=f.replace('$',s);s-=2}while(g.measureText(t).width>w&&s>20)};
   g.fillStyle='#f6d23c';g.fillRect(0,0,W,H);g.fillStyle='#1b1a17';g.fillRect(60,60,W-120,5);g.textBaseline='alphabetic';
-  const t=town==='etc'?`${WHO[who][0]} 전화번호부`:`${short(region().n)} 전화번호부`;fit(t,"900 $px 'Gothic A1'",132,W-120);g.fillText(t,56,210);
+  const t=town==='etc'?`${WHO[who][0]} 전화번호부`:`${short(region())} 전화번호부`;fit(t,"900 $px 'Gothic A1'",132,W-120);g.fillText(t,56,210);
   g.font="600 36px 'Gothic A1'";g.fillText(`AI가 적고 ${WHO[who][0]}${WHO[who][2]?'이':'가'} 고침 · ${D.week} 주`.replace('엄마이','엄마가'),60,275);g.fillRect(60,310,W-120,16);
-  L.forEach(([k,label],i)=>{const y=410+i*150,x=fx[k],a=src(k).top[0].n;g.fillStyle='#1b1a17';g.font="800 34px 'Gothic A1'";g.fillText(label,60,y);
+  L.forEach(([k,label],i)=>{const y=410+i*150,x=fx[k],a=x.ok?x.t:src(k).top[0].n;g.fillStyle='#1b1a17';g.font="800 34px 'Gothic A1'";g.fillText(label,60,y);
     fit(a,"700 $px 'Gowun Batang'",42,W-300);g.fillText(a,230,y);const w=g.measureText(a).width;
     g.strokeStyle=g.fillStyle='#c22a1c';g.lineWidth=6;g.lineCap='round';
     if(x.ok){g.beginPath();g.ellipse(230+w/2,y-14,w/2+22,34,-.02,0,7);g.stroke()}
@@ -90,6 +94,7 @@ function weather(p,h,t){
    :rain>=3?[`${day} 비가 온다${h?'던데요. 나가실 일 있으세요?':'던데. 나갈 일 있어?'}`,h?'비 오면 무릎은 괜찮으세요?':'비 오면 무릎은 괜찮아?']
    :lo<=-5?[`${day} 아침에 영하 ${-lo}도까지 떨어진${h?'대요. 보일러 아끼지 마세요.':'대. 보일러 아끼지 마.'}`,h?'수도는 안 얼었어요?':'수도는 안 얼었어?']
    :hi>=30?[`${day} ${hi}도까지 오른${h?'대요. 한낮에는 나가지 마세요.':'대. 한낮에는 나가지 마.'}`,h?'에어컨은 잘 나와요?':'에어컨은 잘 나와?']
+   :hi<10?[`${day} 낮에도 ${hi<0?'영하 '+-hi:hi}도${h?'래요. 따뜻하게 입고 나가세요.':'래. 따뜻하게 입고 나가.'}`,h?'보일러는 잘 돌아가요?':'보일러는 잘 돌아가?']
    :[`${day} 낮에 ${hi}도${h?'래요. 산책하시기 괜찮겠어요.':'래. 산책하기 괜찮겠다.'}`,h?'요즘도 걸으러 나가세요?':'요즘도 걸으러 나가?'];
   return {tag:'날씨',say:`${p}, ${b} ${f[0]}`,then:f[1],wx:1};
 }
@@ -99,10 +104,10 @@ function draw(){
   A.textContent='';
   const open=L.filter(k=>!fx[k]),k=cur&&L.includes(cur)?cur:open[0];$('#got').hidden=!k;book();
   if(!k){A.append(el('p','say','다 물어봤어요. 이제 수첩을 꺼내 쓰세요.'));cur=null;return}
-  cur=k;const z=src(k),e=z.top[0],[sl,label]=ROWS[k],t=short(region().n),[a,b]=SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
+  cur=k;const z=src(k),e=z.top[0],[sl,label]=ROWS[k],t=short(region()),[a,b]=SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
   const tag=el('p','tag');tag.append(el('span','',label));if(L.length>1)tag.append(btn('','다른 걸 물을래요',()=>{const P=open.length>1?open:L;cur=P[(P.indexOf(k)+1)%P.length];draw()}));
   const one=z.a.filter(x=>x[1]===1).length,w=el('p','src',z.v?`지난주에 나온 ${t} ${label} ${z.v[0]}곳 중 ${z.v[1]}곳은 이번 주 AI 답에서 사라졌어요. `:`이번에 나온 이름 ${z.a.length}개 중 ${one}개는 AI 한 곳만 말했어요. `),g=el('a','',`AI ${z.of}곳 중 ${e.c}곳, ${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';w.append(g);
-  const link=`${home()}${LOCALKEY(k)?here_()+sl:'q/'+sl}/#${who}`;
+  const link=`${home()}${LOCALKEY(k)?here_()+sl:'q/'+sl}/#${who}.${town}`;
   const talk=btn('dial','카톡으로 묻기',async()=>{if(await out(`${say} ${b}\n${h?'여기 누르시면 바로 답하실 수 있어요.':'여기 누르면 바로 답할 수 있어.'}\n${link}`)&&!$('#note').textContent)tell('답장에 있는 링크를 누르면 수첩에 저절로 적혀요.')});
   const tel=store.get('tel',{})[who],call=el('a','dial line','전화로 묻기');call.href=tel?'tel:'+tel:'#tel';call.onclick=ev=>{if(!tel){ev.preventDefault();$('#telform').hidden=false;$('#tel').focus()}};
   const two=el('div','two');two.append(talk,call);
@@ -111,7 +116,7 @@ function draw(){
   const wx=weather(p,h,t),d=el('details');d.append(el('summary','','전화가 길어지면 날씨 얘기'),el('p','more',wx.say+' '+wx.then));
   const pre=el('a','plain see',`${p}${ga} 받는 화면 먼저 보기`);pre.href=link+'~try';
   A.append(tag,el('p','say',say),el('p','then',b),two,f,pre,w,d);
-  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);if(last&&day>0)$('.lead').textContent=`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${label} 하나만 물어보세요.`;
+  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!(last&&day>0)?`AI가 적은 집 말고, ${p}${ga} 진짜 가는 집을 물어서 적어 두세요.`:`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${label} 하나만 물어보세요.`;
   if(e.x){const q=el('details');q.append(el('summary','','AI가 한 말'),el('p','',`${e.x.m}: “${e.x.t}”`));A.append(q)}
 }
 const LOCALKEY=k=>k.includes('-');
@@ -121,8 +126,10 @@ async function loadSky(){
     if(at!==town)return;
     // 사흘 안에서 가장 말 꺼내기 좋은 날: 눈 > 비 > 추위 > 내일
     const v=[0,1,2].map(i=>({lo:Math.round(d.temperature_2m_min[i]),hi:Math.round(d.temperature_2m_max[i]),rain:d.precipitation_sum[i],snow:d.snowfall_sum[i],day:['오늘','내일','모레'][i]}));
-    sky=v.find(x=>x.snow>=1)||v.find(x=>x.rain>=3)||v.find(x=>x.lo<=-5)||v[1];const [p,,h]=WHO[who],m=$('.more'),x=weather(p,h,short(region().n));if(m)m.textContent=x.say+' '+x.then}catch{/* 날씨가 없으면 안부 문장이 그대로 남는다 */}
+    sky=v.find(x=>x.snow>=1)||v.find(x=>x.rain>=3)||v.find(x=>x.lo<=-5)||v[1];const [p,,h]=WHO[who],m=$('.more'),x=weather(p,h,short(region()));if(m)m.textContent=x.say+' '+x.then}catch{/* 날씨가 없으면 안부 문장이 그대로 남는다 */}
 }
+// 카카오톡 안 브라우저는 저장소가 따로라 수첩이 둘로 갈린다. 늘 쓰는 브라우저로 넘긴다
+if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
 (async()=>{
   const slow=setTimeout(()=>{$('#note').textContent='물어볼 말을 적는 중이에요. 신호가 약하면 조금 걸려요.'},2000);
   const load=async u=>{const r=await fetch(root+u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r.json()};
@@ -139,7 +146,7 @@ async function loadSky(){
   $('#town').onchange=e=>{town=e.target.value;store.set('town',town);location.href=root+(town==='etc'?'':'t/'+town+'/')};
   $('#fix').onsubmit=e=>{e.preventDefault();const t=$('#real').value.replace(/~/g,' ').trim();if(!t){$('#real').focus();return}$('#real').value='';setFix(cur,{t});$('#book').scrollIntoView({behavior:'smooth'})};
   $('#same').onclick=()=>{setFix(cur,{ok:1,t:src(cur).top[0].n});$('#book').scrollIntoView({behavior:'smooth'})};
-  $('#share').onclick=()=>{const fx=fixes(),L=live().filter(k=>fx[k]);out(`${WHO[who][0]} 단골 수첩\n${L.map(k=>ROWS[k][1]+': '+fx[k].t).join('\n')}\n${home()}${here_()}#a=${who}~${L.map(k=>ROWS[k][0]+(fx[k].ok?'-ok':'')+':'+encodeURIComponent(fx[k].t)).join('~')}`)};
+  $('#share').onclick=()=>{const fx=fixes(),L=live().filter(k=>fx[k]);out(`${WHO[who][0]} 단골 수첩\n${L.map(k=>ROWS[k][1]+': '+fx[k].t).join('\n')}\n${home()}${here_()}#a=${who}${town==='etc'?'.etc':''}~${L.map(k=>ROWS[k][0]+(fx[k].ok?'-ok':'')+':'+encodeURIComponent(fx[k].t)).join('~')}`)};
   $('#send').onclick=send;
   const got=()=>{const n=take();draw();if(n){$('#left').textContent=(n>1?`${WHO[who][0]} 수첩을 받았어요. ${n}칸을 적었어요.`:`${WHO[who][0]} 답이 왔어요. 수첩에 적었어요.`);$('#person').value=who;$('#book').scrollIntoView()}};
   got();addEventListener('hashchange',got);loadSky();

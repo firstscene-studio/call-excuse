@@ -4,7 +4,7 @@ on:
   push: {branches: [main]}
   schedule: [{cron: '0 1 * * 1'}]
   workflow_dispatch:
-permissions: {contents: read, pages: write, id-token: write}
+permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: pages, cancel-in-progress: true}
 jobs:
   deploy:
@@ -17,7 +17,10 @@ jobs:
         with: {python-version: '3.12'}
       # 코드만 올릴 때는 저장소에 있는 자료를 쓴다. 매주 예약과 직접 실행 때만 새로 받는다
       - if: env.GENRANK_API_KEY != '' && github.event_name != 'push'
-        run: python build.py && python pages.py
+        run: |
+          python build.py && python pages.py
+          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add site && (git diff --cached --quiet || (git commit -m '새 측정 주로 갱신' && git push))
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
