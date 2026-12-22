@@ -31,7 +31,12 @@
   <p id="left">AI가 적은 이름을 부모님이 알려 준 진짜 이름으로 고칩니다.</p>
   <div id="rows"></div>
   <button id="send" class="dial ink" type="button" hidden>고친 쪽 그림으로 보내기</button>
-  <button id="cal" class="plain" type="button">다음 빈칸은 일요일 저녁에 묻기</button>
+  <details id="cal"><summary>일요일 저녁 7시 알림 맞추기</summary>
+    <p>다음 빈칸을 잊지 않게 매주 일요일 저녁 7시에 달력이 알려 줍니다.</p>
+    <a class="dial" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%EB%B6%80%EB%AA%A8%EB%8B%98%EA%BB%98+%EC%A0%84%ED%99%94%ED%95%98%EA%B8%B0&amp;dates=20261227T190000%2F20261227T191500&amp;ctz=Asia%2FSeoul&amp;recur=RRULE%3AFREQ%3DWEEKLY%3BBYDAY%3DSU&amp;details=%EB%B9%88%EC%B9%B8+%ED%95%98%EB%82%98%EB%A7%8C+%EB%AC%BC%EC%96%B4%EB%B3%B4%EC%84%B8%EC%9A%94.+https%3A%2F%2Ffirstscene-studio.github.io%2Fcall-excuse%2F" target="_blank" rel="noopener">구글 캘린더에 넣기</a>
+    <a class="dial" href="{{root}}call.ics">아이폰 달력에 넣기</a>
+    <p>안 열리면 휴대폰 알람을 일요일 저녁 7시로 맞춰 주세요.</p>
+  </details>
 </section>
 {{names}}
 <nav id="towns"><h2>다른 동네</h2>{{towns}}</nav>

@@ -56,7 +56,9 @@ del.ai{text-decoration:line-through 3px var(--red)}
 .fixer button{padding:0 13px}
 .fixer .same{background:none;color:var(--ink)}
 .ink{width:100%;margin-top:18px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
-#book .plain{display:block;margin:8px auto 0}
+#cal{margin-top:8px;text-align:center}
+#cal summary{padding:11px;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#cal .dial{margin:10px 0}
 #found{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
 #found p{margin:6px 0 0}
 #found ul{margin:8px 0;padding-left:1.1em}

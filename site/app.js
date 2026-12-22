@@ -107,11 +107,6 @@ async function loadSky(){
     const v=[0,1,2].map(i=>({lo:Math.round(d.temperature_2m_min[i]),hi:Math.round(d.temperature_2m_max[i]),rain:d.precipitation_sum[i],snow:d.snowfall_sum[i],day:['오늘','내일','모레'][i]}));
     sky=v.find(x=>x.snow>=1)||v.find(x=>x.rain>=3)||v.find(x=>x.lo<=-5)||v[1];draw()}catch{if(at===town)$('#note').textContent='날씨를 불러오지 못해 안부로 대신했어요.'}
 }
-function ics(){
-  const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));const s=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
-  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//call//KO','BEGIN:VEVENT',`UID:${Date.now()}@call`,`DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART;TZID=Asia/Seoul:${s}T190000`,'DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY=SU',`SUMMARY:${WHO[who][0]}${WHO[who][1]} 전화하기`,`DESCRIPTION:이번 주 할 말: ${location.href}`,'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:전화하기','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='전화하기.ics';a.click();
-}
 (async()=>{
   const slow=setTimeout(()=>{$('#note').textContent='통화거리를 적는 중이에요. 신호가 약하면 조금 걸려요.'},2000);
   const load=async u=>{const r=await fetch(root+u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r.json()};
@@ -129,5 +124,5 @@ function ics(){
   $('#dial').onclick=e=>{if(!store.get('tel',{})[who]){e.preventDefault();$('#telform').hidden=false;$('#tel').focus()}};
   $('#telform').onsubmit=e=>{e.preventDefault();const v=$('#tel').value.replace(/[^\d+]/g,'');if(v.length<8){$('#tel').focus();return}store.set('tel',{...store.get('tel',{}),[who]:v});$('#tel').value='';$('#telform').hidden=true;draw()};
   $('#send').onclick=send;
-  $('#cal').onclick=ics;draw();loadSky();
+  draw();loadSky();
 })();
