@@ -6,13 +6,24 @@ URL=os.environ.get('SITE_URL') or open(os.path.join(D,'site-url.txt'),encoding='
 URL=URL.rstrip('/')+'/'
 GR='https://www.genrank.com/ko-kr/'
 LEAF={'places-cafes':'카페','services-beauty-hair':'미용실','services-events-florists':'꽃집','services-health-oriental':'한의원'}
+# 부모님께 보내는 질문 쪽: key [주소, 여는 말, 묻는 말]
+ASK={'places-cafes':('cafe','{t} 카페 하면','자주 가시는 데가 여기 맞아요?'),'services-beauty-hair':('hair','{t} 미용실 하면','다니시는 데가 여기 맞아요?'),'services-events-florists':('flower','{t} 꽃집 하면','꽃 사시는 데가 여기 맞아요?'),'services-health-oriental':('clinic','{t} 한의원 하면','다니시는 데가 여기 맞아요?'),'trot':('singer','트로트 가수 하면','제일 좋아하는 가수가 맞아요?'),'variety':('show','요즘 예능 하면','제일 재밌게 보시는 게 맞아요?'),'kimchi':('kimchi','사 먹는 김치 하면','드셔 보니 제일 나은 게 맞아요?')}
+LABEL={**LEAF,'trot':'가수','variety':'예능','kimchi':'김치'}
 DO={'전라남도':'전남','경상남도':'경남','경상북도':'경북','충청남도':'충남','충청북도':'충북'}
 def full(r): return r['n'] if not r['p'] else f"{DO.get(r['p']) or re.sub('(특별시|광역시|특별자치도|도)$','',r['p'])} {r['n']}"
+import hashlib
+V=hashlib.md5(b''.join(open(os.path.join(S,f),'rb').read() for f in ('app.js','ask.js','style.css'))).hexdigest()[:6] # 고치면 휴대폰이 새 파일을 받게
 def write(path,s):
+    if path.endswith('.html'): s=re.sub(r'((?:app|ask)\.js|style\.css)"',rf'\1?v={V}"',s)
     f=os.path.join(S,path);os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'w',encoding='utf-8').write(s)
+def short(r):
+    n=r['n'];m={'성남시 분당구':'분당','안양시 동안구':'안양'}.get(n)
+    if m: return m
+    if n.endswith('구'): return re.sub('(특별시|광역시)$','',r['p'] or '')+' '+n
+    return re.sub('(특별자치시|특별자치도|광역시|시)$','',n)
 def line(r):
-    k,z=next(iter(r['t'].items()));e=z['top'][0]
-    return f"<li><p class=\"say\">엄마, AI한테 {h(r['n'])} {LEAF[k]}을 물어보면 {e['c']}곳이 ‘{h(e['n'])}’ 얘기를 하더라. 알아?</p></li>".replace('카페을','카페를')
+    k,z=next(iter(r['t'].items()));e=z['top'][0];o=sum(c==1 for _,c in z['a'])
+    return f"<p class=\"say\">엄마, AI {z['of']}곳에 {h(short(r))} {LEAF[k]} 추천을 물어보니까 {e['c']}곳이 ‘{h(e['n'])}’ 얘기를 하더라. 가 봤어?</p><p class=\"src\">이번에 나온 이름 {len(z['a'])}개 중 {o}개는 AI 한 곳만 말했어요. <a href=\"{GR}q/{z['s']}\">{z['w']} 주 GenRank.com</a></p>"
 def names(r):
     out=f"<section id=\"names\"><h2>이번 주 AI가 말한 {h(full(r))}</h2><dl>"
     for k,z in r['t'].items():
@@ -28,7 +39,7 @@ def og(path,big,small,ai):
     d.rectangle((60,70,1140,76),'#1b1a17');d.text((52,90),big,font=F(170),fill='#1b1a17')
     d.rectangle((60,350,1140,372),'#1b1a17');n=60
     while d.textlength(small,font=F(n))>1080: n-=2
-    d.text((60,400),small,font=F(n),fill='#1b1a17');f2=F(46);w=d.textlength(ai,font=f2);d.text((60,505),ai,font=f2,fill='#1b1a17');d.line((56,572,64+w,566),fill='#c22a1c',width=6);d.text((90+w,500),'엄마, 여기 맞아?',font=F(52),fill='#c22a1c')
+    d.text((60,400),small,font=F(n),fill='#1b1a17');f2=F(46);w=d.textlength(ai,font=f2);d.text((60,505),ai,font=f2,fill='#1b1a17');d.line((56,572,64+w,566),fill='#c22a1c',width=6);d.text((90+w,500),'엄마, 진짜는 어디야?',font=F(52),fill='#c22a1c')
     os.makedirs(os.path.dirname(f),exist_ok=True);m.quantize(16).save(f,optimize=True)
 def main():
     J=json.load(open(os.path.join(D,'full.json'),encoding='utf-8'));R=J['r'];T=open(os.path.join(D,'template.html'),encoding='utf-8').read()
@@ -45,14 +56,24 @@ def main():
         G={}
         for r in R: G.setdefault(r['p'] or '광역시·도',[]).append(r)
         return ''.join(f"<p><b>{h(g)}</b> "+' '.join(f"<a href=\"{root}t/{r['s']}/\">{h(r['n'])}</a>" for r in sorted(G[g],key=lambda r:r['n']))+'</p>' for g in sorted(G))
-    og('og/home.png','전화할 핑계','AI가 적은 동네 이름, 엄마가 고쳐 줍니다',next(r for r in R if r['s']=='mokpo')['t']['places-cafes']['top'][0]['n'])
+    og('og/home.png','전화할 핑계','AI가 모르는 엄마 단골집을 물어보세요',next(r for r in R if r['s']=='mokpo')['t']['places-cafes']['top'][0]['n'])
     m=next(r for r in R if r['s']=='mokpo')
-    page('index.html',title='전화할 핑계 | 부모님께 전화할 말 세 가지',desc='AI가 적은 동네 가게 이름을 핑계로 부모님께 전화하고, 부모님이 알려 준 진짜 이름으로 고쳐 적습니다.',url=URL,img=URL+'og/home.png',root='./',ai=h(m['t']['places-cafes']['top'][0]['n']),town='',week=week,first=line(m),names=found,towns=towns('./'))
+    page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 단골 수첩',desc='AI가 적은 동네 가게 이름을 핑계로 부모님께 카톡이나 전화로 묻고, 진짜 단골집을 수첩에 모읍니다. 답장 링크를 누르면 저절로 적힙니다.',url=URL,img=URL+'og/home.png',root='./',ai=h(m['t']['places-cafes']['top'][0]['n']),town='',week=week,first=line(m),names=found,towns=towns('./'))
     for r in R:
-        n=full(r);e=next(iter(r['t'].values()))['top'][0]['n'];og(f"og/{r['s']}.png",'전화할 핑계',f'{n} 사시는 부모님께 할 말 세 가지',e)
-        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님께 전화할 말 | 전화할 핑계',desc=h(f'‘{e}’ 이야기부터 이번 주 날씨까지, {n} 사시는 부모님께 꺼낼 통화거리 세 가지.'),url=f"{URL}t/{r['s']}/",img=f"{URL}og/{r['s']}.png",root='../../',ai=h(e),town=r['s'],week=week,first=line(r),names=names(r)+found,towns=towns('../../'))
-    write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{J["week"]}</lastmod></url>' for u in [URL]+[f"{URL}t/{r['s']}/" for r in R])+'</urlset>')
+        n=full(r);e=next(iter(r['t'].values()))['top'][0]['n'];og(f"og/{r['s']}.png",'전화할 핑계',f'AI가 모르는 {n} 단골집을 물어보세요',e)
+        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 단골집 물어보기 | 전화할 핑계',desc=h(f'AI는 ‘{e}’부터 말합니다. {n} 사시는 부모님께 진짜 단골 카페, 미용실, 한의원, 꽃집을 물어서 수첩에 적어 두세요.'),url=f"{URL}t/{r['s']}/",img=f"{URL}og/{r['s']}.png",root='../../',ai=h(e),town=r['s'],week=week,first=line(r),names=names(r)+found,towns=towns('../../'))
+    A=open(os.path.join(D,'ask.html'),encoding='utf-8').read();Q=[]
+    def ask(path,k,z,root,img,town='',t='',back=''):
+        e=z['top'][0];o=sum(c==1 for _,c in z['a']);about=ASK[k][1].format(t=t)
+        v=dict(title=h(f"{about} ‘{e['n']}’ 맞아요?"),desc=h(f"AI {z['of']}곳 중 {e['c']}곳이 말한 이름입니다. 진짜는 어디인지 누르고 답장으로 알려 주세요."),url=URL+path,img=img,root=root,town=town,k=ASK[k][0],label=h(f'{t} {LABEL[k]}'.strip()),ai=h(e['n']),about=h(about),of=str(z['of']),c=str(e['c']),asking=ASK[k][2],week=week,w=z['w'],gr=GR+'q/'+z['s'],back=back,
+          fact=f"이번에 AI {z['of']}곳이 말한 이름 {len(z['a'])}개 가운데 {o}개는 한 곳만 말했습니다.")
+        write(path+'index.html',re.sub(r'\{\{(\w+)\}\}',lambda m:v[m[1]],A));Q.append(URL+path)
+    for r in R:
+        for k,z in r['t'].items():
+            if z['top']: ask(f"t/{r['s']}/{ASK[k][0]}/",k,z,'../../../',f"{URL}og/{r['s']}.png",r['s'],short(r),f"t/{r['s']}/")
+    for k in ('trot','variety','kimchi'): ask(f'q/{ASK[k][0]}/',k,J['nat'][k],'../../',URL+'og/home.png')
+    write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{J["week"]}</lastmod></url>' for u in [URL]+[f"{URL}t/{r['s']}/" for r in R]+Q)+'</urlset>')
     write('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {URL}sitemap.xml\n');write('.nojekyll','')
     assert len(R)>=60,'동네가 너무 적다: 자료를 확인할 것'
-    print(len(R)+1,'쪽')
+    print(len(R)+1,'쪽, 질문',len(Q),'쪽')
 if __name__=='__main__': main()

@@ -13,25 +13,22 @@
 <header>
   <p class="spine"><span>가정용</span><span id="week">{{week}}</span></p>
   <h1>전화할 핑계</h1>
-  <p class="lead">AI가 적은 동네 이름, 전화해서 물어보고 빨간 펜으로 고치세요.</p>
-  <p class="show"><span class="ai">{{ai}}</span> <span class="pen">여기 맞아?</span></p>
+  <p class="lead">AI가 적은 집 말고, 엄마가 진짜 가는 집을 물어서 적어 두세요.</p>
 </header>
 <form id="who" onsubmit="return false">
-  <label><select id="person" aria-label="누구께 전화하세요?"></select></label><span id="ke">한테</span> 전화할 건데,<br>
-  사시는 데는 <label><select id="town" aria-label="사시는 곳"></select></label><span>이야.</span>
+  <label><select id="person" aria-label="누구께 물어보세요?"><option>엄마</option></select></label><span id="ga">가</span> 사시는 데는 <label><select id="town" aria-label="사시는 곳"></select></label>
 </form>
-<ol id="lines" aria-live="polite">{{first}}</ol>
 <p id="note" role="status"></p>
-<section id="call">
-  <a id="dial" class="dial" href="#tel">전화번호 적기</a>
-  <form id="telform" hidden><label for="tel">번호는 이 휴대폰에만 저장돼요</label><div><input id="tel" type="tel" autocomplete="off" inputmode="tel" placeholder="010-0000-0000"><button>저장</button></div></form>
+<section id="ask" aria-live="polite">{{first}}</section>
+<section id="got">
+  <form id="fix"><label for="real" id="gotlabel">뭐라고 하세요?</label><div><input id="real" maxlength="24" placeholder="엄마가 말한 이름" autocomplete="off"><button>적기</button></div></form>
+  <button id="same" class="plain" type="button">AI가 맞대요</button>
 </section>
 <section id="book">
-  <h2>끊고 나서, 빨간 펜으로 고치기</h2>
-  <p id="left">AI가 적은 이름을 부모님이 알려 준 진짜 이름으로 고칩니다.</p>
+  <h2 id="booktitle">엄마 단골 수첩</h2>
+  <p id="left">하나씩 물어서 채우면 내려갈 때, 꽃 보낼 때, 형제가 물을 때 꺼내 봅니다.</p>
   <div id="rows"></div>
-  <button id="send" class="dial ink" type="button" hidden>고친 쪽 그림으로 보내기</button>
-  <a id="cal" class="plain" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%EB%B6%80%EB%AA%A8%EB%8B%98%EA%BB%98+%EC%A0%84%ED%99%94%ED%95%98%EA%B8%B0&amp;dates=20261227T190000%2F20261227T191500&amp;ctz=Asia%2FSeoul&amp;recur=RRULE%3AFREQ%3DWEEKLY%3BBYDAY%3DSU&amp;details=%EB%B9%88%EC%B9%B8+%ED%95%98%EB%82%98%EB%A7%8C+%EB%AC%BC%EC%96%B4%EB%B3%B4%EC%84%B8%EC%9A%94.+https%3A%2F%2Ffirstscene-studio.github.io%2Fcall-excuse%2F" target="_blank" rel="noopener">매주 일요일 저녁 7시에 알림 받기</a>
+  <div id="give" hidden><button id="share" class="dial ink" type="button">형제에게 수첩 보내기</button><button id="send" class="plain" type="button">그림으로 보내기</button></div>
 </section>
 {{names}}
 <nav id="towns"><h2>다른 동네</h2>{{towns}}</nav>
