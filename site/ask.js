@@ -7,12 +7,14 @@ if(/KAKAOTALK/i.test(navigator.userAgent)&&!navigator.share)location.href='kakao
 const back=()=>`${home}${at&&at!=='etc'?'t/'+at+'/':''}#a=${who}${at==='etc'?'.etc':''}~${k}${ok?'-ok':''}:${encodeURIComponent(mine)}`;
 function show(){
   $('#q').hidden=!!mine;$('#done').hidden=!mine;$('#note').textContent='';if(!mine)return;
-  $('.old').hidden=ok;$('#mine').textContent=mine;$('#put').href=back();$('#put').hidden=!tryit;$('#reply').hidden=$('#plain').hidden=!!tryit;$('#plain').textContent=`대화방에 “${mine}” 이렇게만 답하셔도 됩니다.`;
+  $('.old').hidden=ok||!ai;$('#mine').textContent=mine;$('#put').href=back();$('#put').hidden=!tryit;$('#reply').hidden=$('#plain').hidden=!!tryit;$('#plain').textContent=`대화방에 “${mine}” 이렇게만 답하셔도 됩니다.`;
 }
-$('#yes').onclick=()=>{ok=true;mine=ai;show();$(tryit?'#put':'#reply').focus()};
-$('#no').onclick=()=>{$('#fix').hidden=false;$('#no').hidden=$('#yes').hidden=true;$('#real').focus()};
-$('#fix').onsubmit=e=>{e.preventDefault();const v=$('#real').value.replace(/~/g,' ').trim();if(!v){$('#real').focus();return}ok=v===ai;mine=v;show();$(tryit?'#put':'#reply').focus()};
-$('#again').onclick=()=>{mine='';ok=false;$('#fix').hidden=true;$('#no').hidden=$('#yes').hidden=false;show()};
+const say=t=>{mine=t;show();$(tryit?'#put':'#reply').focus()};
+if($('#fine'))$('#fine').onclick=()=>say('안 아파');
+if($('#yes'))$('#yes').onclick=()=>{ok=true;say(ai)};
+if($('#no'))$('#no').onclick=()=>{$('#fix').hidden=false;$('#no').hidden=$('#yes').hidden=true;$('#real').focus()};
+$('#fix').onsubmit=e=>{e.preventDefault();const v=$('#real').value.replace(/~/g,' ').trim();if(!v){$('#real').focus();return}ok=v===ai;say(v)};
+$('#again').onclick=()=>{mine='';ok=false;if(ai){$('#fix').hidden=true;$('#no').hidden=$('#yes').hidden=false}show()};
 $('#reply').onclick=async()=>{
   const text=`${label}: ${mine}${ok?' 맞아':''}\n${back()}`;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')$('#note').textContent='보내기가 열리지 않았어요. 아래처럼 답장해 주세요.'}return}

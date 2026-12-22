@@ -6,18 +6,23 @@ const WHO={mom:['엄마','한테',0,'가'],dad:['아빠','한테',0,'가'],gma:[
 const NUM=['','한','두','세','네','다섯','여섯'];
 const GR='https://www.genrank.com/ko-kr/q/';
 const map=(n,t)=>'https://map.naver.com/p/search/'+encodeURIComponent(t+' '+n),tube=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n);
-// 물어볼 것: key [주소, 이름, 수첩에서 이어서 할 일, 여는 곳]
-const ROWS={'places-cafes':['cafe','카페','지도',map],'services-beauty-hair':['hair','미용실','지도',map],'services-health-oriental':['clinic','한의원','지도',map],'services-events-florists':['flower','꽃집','지도',map],trot:['singer','가수','노래 틀기',tube],variety:['show','예능','찾아 보기',tube],kimchi:['kimchi','김치']};
+// 물어볼 것: key [주소, 수첩 이름, 수첩에서 이어서 할 일, 여는 곳, 무엇을 물었나]. 다섯째가 있으면 병원 칸
+const ROWS={'services-health-orthopedics':['knee','무릎','지도와 전화번호',map,'정형외과'],'services-health-ophthalmology':['eye','눈','지도와 전화번호',map,'안과'],'services-health-dental':['teeth','이','지도와 전화번호',map,'치과'],'services-health-oriental':['clinic','침','지도와 전화번호',map,'한의원'],
+'services-beauty-hair':['hair','미용실','지도',map],'places-cafes':['cafe','카페','지도',map],trot:['singer','가수','노래 틀기',tube],variety:['show','예능','찾아 보기',tube]};
+const body=k=>!!ROWS[k][4],WELL='안 아파';
 const KEY=Object.fromEntries(Object.entries(ROWS).map(([k,v])=>[v[0],k]));
 // 묻는 말: [꺼내는 말, 진짜 이름을 묻는 말]
+// 병원 칸은 이름을 말하지 않고 나온 수만 말한다
+const cnt=n=>`${n}개${n>9?'나':''}`,ai=(t,w,n,h)=>n?` AI는 ${t} ${w} 이름을 ${cnt(n)} 말하${h?'던데요':'더라'}.`:'';
 const SAY={
- 'places-cafes':(p,h,t,n,c,of)=>[`${p}, AI ${of} 곳에 ${t} 카페를 물어보니까 ${c===of?'하나같이':c+' 곳이'} ‘${n}’ 얘기를 ${h?'하던데요. 가 보셨어요?':'하더라. 가 봤어?'}`,h?'자주 가시는 데는 어디예요?':'진짜 자주 가는 데는 어디야?'],
- 'services-beauty-hair':(p,h,t,n,c)=>[`${p}, 머리는 어디서 ${h?'하세요':'해'}? AI ${c} 곳이 ${t} 미용실로 ‘${n}’을 ${h?'꼽던데요.':'꼽던데.'}`,h?'다니시는 데는 이름이 뭐예요?':'다니는 데는 이름이 뭐야?'],
- 'services-events-florists':(p,h,t,n,c)=>[`${p}, ${t}에 ‘${n}’이라는 꽃집 ${h?'아세요':'알아'}? AI ${c} 곳이 거기를 ${h?'말하더라고요.':'말하더라.'}`,h?'꽃 사실 때는 어디로 가세요?':'꽃 살 때는 어디로 가?'],
- 'services-health-oriental':(p,h,t,n,c)=>[`${p}, 요즘 허리는 좀 ${h?'어떠세요':'어때'}? AI ${c} 곳은 ${t} 한의원으로 ‘${n}’을 ${h?'말하던데요.':'말하던데.'}`,h?'다니시는 한의원은 어디예요?':'다니는 한의원은 어디야?'],
- trot:(p,h,t,n,c,of)=>[`${p}, AI ${of} 곳에 트로트 가수를 물어보니까 ${c===of?'하나같이':c+' 곳이'} ‘${n}’을 ${h?'말하던데요.':'말하더라.'}`,h?'제일 좋아하시는 가수는 누구예요?':'제일 좋아하는 가수는 누구야?'],
- variety:(p,h,t,n,c,of)=>[`${p}, 가족끼리 볼 예능을 물어보니까 AI ${of} 곳 중 ${c} 곳이 ‘${n}’을 ${h?'꼽던데요.':'꼽더라.'}`,h?'요즘 제일 재밌게 보시는 건 뭐예요?':'요즘 제일 재밌게 보는 건 뭐야?'],
- kimchi:(p,h,t,n,c,of)=>[`${p}, 사 먹는 김치를 물어보니까 AI ${of} 곳 중 ${c} 곳이 ‘${n}’을 ${h?'말하던데요.':'말하더라.'}`,h?'드셔 보신 것 중에는 뭐가 제일 나으세요?':'먹어 본 것 중에는 뭐가 제일 나아?']};
+ 'services-health-orthopedics':(p,h,t,n)=>[n?`${p}, ${t} 정형외과를 AI한테 물어보니까 이름이 ${cnt(n)} 나오${h?'던데요':'더라'}.`:`${p}, 요즘 무릎은 좀 ${h?'어떠세요':'어떠셔'}?`,`${p}${bat(p)?'은':'는'} 무릎 아프면 어디로 ${h?'가세요':'가셔'}?`],
+ 'services-health-ophthalmology':(p,h,t,n)=>[`${p}, 요즘 글씨는 잘 보이${h?'세요':'셔'}?`+ai(t,'안과',n,h),`${p}${bat(p)?'은':'는'} 눈 불편하면 어디로 ${h?'가세요':'가셔'}?`],
+ 'services-health-dental':(p,h,t,n)=>[`${p}, 씹을 때 불편한 데는 없으${h?'세요':'셔'}?`+ai(t,'치과',n,h),`치과는 어디로 다니${h?'세요':'셔'}?`],
+ 'services-health-oriental':(p,h,t,n)=>[`${p}, 요즘 허리는 좀 ${h?'어떠세요':'어떠셔'}?`+ai(t,'한의원',n,h),`침은 어디서 맞으${h?'세요':'셔'}?`],
+ 'places-cafes':(p,h,t,n,c,of)=>[`${p}, AI ${of} 곳에 ${t} 카페를 물어보니까 ${c===of?'하나같이':c+' 곳이'} ‘${n}’ 얘기를 ${h?'하던데요. 가 보셨어요?':'하더라. 가 보셨어?'}`,h?'자주 가시는 데는 어디예요?':'자주 가시는 데는 어디야?'],
+ 'services-beauty-hair':(p,h,t,n,c)=>[`${p}, 머리는 어디서 ${h?'하세요':'하셔'}? AI ${c} 곳이 ${t} 미용실로 ‘${n}’을 ${h?'꼽던데요.':'꼽던데.'}`,h?'다니시는 데는 이름이 뭐예요?':'다니시는 데는 이름이 뭐야?'],
+ trot:(p,h,t,n,c,of)=>[`${p}, AI ${of} 곳에 트로트 가수를 물어보니까 ${c===of?'하나같이':c+' 곳이'} ‘${n}’을 ${h?'말하던데요.':'말하더라.'}`,h?'제일 좋아하시는 가수는 누구예요?':'제일 좋아하시는 가수는 누구야?'],
+ variety:(p,h,t,n,c,of)=>[`${p}, 가족끼리 볼 예능을 물어보니까 AI ${of} 곳 중 ${c} 곳이 ‘${n}’을 ${h?'꼽던데요.':'꼽더라.'}`,h?'요즘 제일 재밌게 보시는 건 뭐예요?':'요즘 제일 재밌게 보시는 건 뭐야?']};
 let D,who=store.get('who','mom'),{root,town:here}=document.body.dataset,town=here||store.get('town','mokpo'),T={},cur=null,sky=null;
 
 // 받침에 맞춰 조사 고치기: ‘이름’을/이라는
@@ -29,13 +34,17 @@ const region=()=>D.r.find(r=>r.s===town)||ETC,short=({n,p})=>n===ETC.n?'거기':
 // 고친 이름: 사람과 동네마다 따로 {갈래:{t:부모님이 말한 이름, ok:AI가 맞았나, at}}
 const fixKey=()=>'fix.'+who+'.'+town,fixes=()=>store.get(fixKey(),{});
 const src=k=>T[k]||D.nat[k];
-const live=()=>Object.keys(ROWS).filter(k=>src(k)&&src(k).top[0]);
+const live=()=>Object.keys(ROWS).filter(k=>body(k)||src(k)&&src(k).top[0]);
 const home=()=>new URL(root,location.href).href,here_=()=>town==='etc'?'':'t/'+town+'/';
 // 부모님이 말한 이름을 이번 주 AI 답 전체에서 찾는다
-const norm=x=>{const a=x.toLowerCase().replace(/[^가-힣0-9a-z]/g,''),b=a.replace(/카페|커피|cafe|coffee/g,'');return b.length>1?b:a};
-function known(k,name){const n=norm(name);if(n.length<2)return 0;let best=0;for(const [a,c] of src(k).a){const m=norm(a);if(m===n)return c;if(!best&&n.length>2&&m.length>2&&(m.includes(n)||n.includes(m)))best=c}return best}
+const norm=x=>{const a=x.toLowerCase().replace(/[^가-힣0-9a-z]/g,''),b=a.replace(/카페|커피|cafe|coffee|정형외과|한방병원|한의원|안과|치과|의원|병원/g,'');return b.length>1?b:a};
+function known(k,name){const n=norm(name);if(!src(k)||n.length<2||/^(정형외과|한의원|안과|치과|의원|병원)$/.test(n))return 0;let best=0;for(const [a,c] of src(k).a){const m=norm(a);if(m===n)return c;if(!best&&n.length>2&&m.length>2&&(m.includes(n)||n.includes(m)))best=c}return best}
 function verdict(k,x){
-  const [p,ke]=WHO[who],of=src(k).of,c=known(k,x.t);
+  const [p,ke]=WHO[who];
+  if(x.t===WELL)return `${new Date(x.at).getMonth()+1}월 ${new Date(x.at).getDate()}일에 들은 말이에요.`;
+  if(!src(k))return `${p}${ke} 들은 이름이에요.`;
+  const of=src(k).of,c=known(k,x.t);
+  if(body(k))return c?`AI ${of}곳 중 ${c}곳도 말한 이름이에요.`:'이번 주 AI 답에는 없는 이름이에요.';
   if(x.ok)return c?`${p}도 AI도 같은 이름을 말했어요. 이번 주 AI ${of}곳 중 ${c}곳.`:'지난번에는 AI도 말했는데 이번 주 AI 답에는 없어요.';
   if(c)return x.c===0?`이번 주에는 AI ${c}곳도 이 이름을 말했어요. 전에는 ${p}${ke}만 들은 이름이에요.`:`AI ${of}곳 중 ${c}곳도 이번 주에 말한 이름이에요.`;
   return `이번 주 AI 답 ${of}개를 다 찾아도 없어요. ${p}${ke}만 들은 이름이에요.`}
@@ -53,37 +62,36 @@ async function out(text){
   try{await navigator.clipboard.writeText(text);tell('복사했어요. 카톡 대화방에 붙여 넣으세요.')}catch{prompt('이 글을 복사해서 보내세요.',text)}return true;
 }
 const tell=x=>{$('#note').textContent=x};
+const kfor=k=>ROWS[k][1]+(bat(ROWS[k][1])?'을':'를');
 function book(){
-  const box=$('#rows'),fx=fixes(),L=live(),n=L.filter(k=>fx[k]).length,[p]=WHO[who];box.textContent='';
-  $('#booktitle').textContent=p+' 단골 수첩';
-  $('#left').textContent=n===0?'하나씩 물어서 채우면 내려갈 때, 꽃 보낼 때, 형제가 물을 때 꺼내 봅니다.':n<L.length?`${L.length}칸 중 ${n}칸을 채웠어요. 다음에는 ${ROWS[L.find(k=>!fx[k])][1]}를 물어보세요.`.replace(/(미용실|한의원|꽃집|예능)를/,'$1을'):`${L.length}칸을 다 채웠어요. AI가 ${p} 말을 따라오는지 매주 다시 찾아봅니다.`;
-  $('#give').hidden=!n;
-  for(const k of L){const [,label,act,url]=ROWS[k],z=src(k),x=fx[k],row=el('div','row'+(x?x.ok?' ok':' fixed':' empty')),ln=el('p','entry');ln.append(el('span','k',label));row.append(ln);
+  const box=$('#rows'),fx=fixes(),L=live(),B=L.filter(body),n=B.filter(k=>fx[k]).length,[p]=WHO[who];box.textContent='';
+  $('#booktitle').textContent=p+' 병원 수첩';
+  $('#left').textContent=n===0?'전화할 때마다 한 칸씩 채우고, 급할 때 형제와 같이 봅니다.':n<B.length?`${B.length}칸 중 ${n}칸을 채웠어요. 다음 전화에는 ${kfor(B.find(k=>!fx[k]))} 물어보세요.`:`${B.length}칸을 다 채웠어요. 형제에게 보내 두면 급할 때 누구든 찾을 수 있어요.`;
+  $('#give').hidden=!L.some(k=>fx[k]);
+  for(const k of L){const [,label,act,url,what]=ROWS[k],z=src(k),x=fx[k],row=el('div','row'+(x?x.ok?' ok':' fixed':' empty')),ln=el('p','entry');
+    if(!what&&body(L[L.indexOf(k)-1]||k))box.append(el('h3','','병원 말고 다른 얘기'));
+    ln.append(el('span','k',label));row.append(ln);
     if(!x){ln.append(btn('plain','물어보기',()=>{cur=k;draw();$('#ask').scrollIntoView({behavior:'smooth',block:'center'})}));box.append(row);continue}
     ln.append(el('span','pen',x.t));
-    if(!x.ok){const w=el('p','was','AI는 ');w.append(el('del','ai',z.top[0].n));row.append(w)}
-    const v=el('p','verdict',verdict(k,x)+' '),g=el('a','',`${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';v.append(g);row.append(v);
-    const u=el('p','acts');if(url){const a=el('a','',act);a.href=url(x.t,short(region()));a.target='_blank';a.rel='noopener';u.append(a)}
-    const d=btn('','지우기',()=>setFix(k));d.setAttribute('aria-label',label+' 지우기');u.append(d);row.append(u);box.append(row)}
+    if(!what&&!x.ok){const w=el('p','was','AI는 ');w.append(el('del','ai',z.top[0].n));row.append(w)}
+    const v=el('p','verdict',verdict(k,x)+' ');if(z&&x.t!==WELL){const g=el('a','',`${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';v.append(g)}row.append(v);
+    const u=el('p','acts');if(url&&x.t!==WELL){const a=el('a','',act);a.href=url(x.t,town==='etc'?'':short(region()));a.target='_blank';a.rel='noopener';u.append(a)}
+    const d=btn('',x.t===WELL?'다시 물어보기':'지우기',()=>{setFix(k);if(x.t===WELL){cur=k;draw();$('#ask').scrollIntoView({behavior:'smooth',block:'center'})}});d.setAttribute('aria-label',label+' '+d.textContent);u.append(d);row.append(u);box.append(row)}
 }
 // 고친 쪽을 그림 한 장으로
 async function page(){
   await Promise.all([document.fonts.load("80px 'Nanum Pen Script'",'가'),document.fonts.load("900 90px 'Gothic A1'",'가'),document.fonts.load("700 40px 'Gowun Batang'",'가')]).catch(()=>{});
-  const fx=fixes(),L=live().filter(k=>fx[k]).map(k=>[k,ROWS[k][1]]),c=el('canvas'),g=c.getContext('2d'),W=1080,H=430+L.length*150+110;c.width=W;c.height=H;
+  const fx=fixes(),L=live().filter(k=>fx[k]),c=el('canvas'),g=c.getContext('2d'),W=1080,H=400+L.length*140+110;c.width=W;c.height=H;
   const fit=(t,f,s,w)=>{do{g.font=f.replace('$',s);s-=2}while(g.measureText(t).width>w&&s>20)};
   g.fillStyle='#f6d23c';g.fillRect(0,0,W,H);g.fillStyle='#1b1a17';g.fillRect(60,60,W-120,5);g.textBaseline='alphabetic';
-  const t=town==='etc'?`${WHO[who][0]} 전화번호부`:`${short(region())} 전화번호부`;fit(t,"900 $px 'Gothic A1'",132,W-120);g.fillText(t,56,210);
-  g.font="600 36px 'Gothic A1'";g.fillText(`AI가 적고 ${WHO[who][0]}${WHO[who][2]?'이':'가'} 고침 · ${D.week} 주`.replace('엄마이','엄마가'),60,275);g.fillRect(60,310,W-120,16);
-  L.forEach(([k,label],i)=>{const y=410+i*150,x=fx[k],a=x.ok?x.t:src(k).top[0].n;g.fillStyle='#1b1a17';g.font="800 34px 'Gothic A1'";g.fillText(label,60,y);
-    fit(a,"700 $px 'Gowun Batang'",42,W-300);g.fillText(a,230,y);const w=g.measureText(a).width;
-    g.strokeStyle=g.fillStyle='#c22a1c';g.lineWidth=6;g.lineCap='round';
-    if(x.ok){g.beginPath();g.ellipse(230+w/2,y-14,w/2+22,34,-.02,0,7);g.stroke()}
-    else{g.beginPath();g.moveTo(222,y-10);g.quadraticCurveTo(230+w/2,y-24,240+w,y-14);g.stroke();fit(x.t,"400 $px 'Nanum Pen Script'",88,W-320);g.fillText(x.t,250,y+72)}});
-  g.fillStyle='#1b1a17';g.fillRect(60,H-90,W-120,3);g.font="600 28px 'Gothic A1'";g.fillText('AI가 적은 이름 출처: GenRank.com   전화할 핑계',60,H-42);
+  fit(WHO[who][0]+' 병원 수첩',"900 $px 'Gothic A1'",132,W-120);g.fillText(WHO[who][0]+' 병원 수첩',56,210);
+  g.font="600 36px 'Gothic A1'";const d=new Date;g.fillText(`${town==='etc'?'':short(region())+' · '}${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`,60,275);g.fillRect(60,310,W-120,16);
+  L.forEach((k,i)=>{const y=425+i*140;g.fillStyle='#1b1a17';g.font="800 38px 'Gothic A1'";g.fillText(ROWS[k][1],60,y);g.fillStyle='#c22a1c';fit(fx[k].t,"400 $px 'Nanum Pen Script'",96,W-320);g.fillText(fx[k].t,250,y+8);g.fillStyle='#1b1a17';g.fillRect(60,y+44,W-120,2)});
+  g.font="600 28px 'Gothic A1'";g.fillText('전화할 핑계',60,H-42);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
 async function send(){
-  const f=new File([await page()],'전화번호부.png',{type:'image/png'});
+  const f=new File([await page()],'병원수첩.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
   const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();tell('그림을 내려받았어요. 가족 대화방에 붙여 보세요.');
 }
@@ -104,10 +112,12 @@ function draw(){
   A.textContent='';
   const open=L.filter(k=>!fx[k]),k=cur&&L.includes(cur)?cur:open[0];$('#got').hidden=!k;book();
   if(!k){A.append(el('p','say','다 물어봤어요. 이제 수첩을 꺼내 쓰세요.'));cur=null;return}
-  cur=k;const z=src(k),e=z.top[0],[sl,label]=ROWS[k],t=short(region()),[a,b]=SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
+  cur=k;const z=src(k),[sl,label,,,what]=ROWS[k],t=short(region()),e=what?null:z.top[0],[a,b]=what?SAY[k](p,h,t,z?z.a.length:0):SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
+  $('#same').textContent=what?h?'안 아프시대요':'안 아프대요':'AI가 맞대요';$('#real').placeholder=what?'병원 이름':`${p}${ga} 말한 이름`;
   const tag=el('p','tag');tag.append(el('span','',label));if(L.length>1)tag.append(btn('','다른 걸 물을래요',()=>{const P=open.length>1?open:L;cur=P[(P.indexOf(k)+1)%P.length];draw()}));
-  const one=z.a.filter(x=>x[1]===1).length,w=el('p','src',z.v?`지난주에 나온 ${t} ${label} ${z.v[0]}곳 중 ${z.v[1]}곳은 이번 주 AI 답에서 사라졌어요. `:`이번에 나온 이름 ${z.a.length}개 중 ${one}개는 AI 한 곳만 말했어요. `),g=el('a','',`AI ${z.of}곳 중 ${e.c}곳, ${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';w.append(g);
-  const link=`${home()}${LOCALKEY(k)?here_()+sl:'q/'+sl}/#${who}.${town}`;
+  const w=el('p','src');if(z){const one=z.a.filter(x=>x[1]===1).length,g=el('a','',`${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';
+    w.append(what?`이름 ${z.a.length}개 중 ${one}개는 AI 한 곳만 말했어요. 병원을 권하는 게 아니라 말을 꺼내는 데만 써요. `:`AI ${z.of}곳 중 ${e.c}곳이 말한 이름이에요. `,g)}
+  const link=`${home()}${T[k]?here_()+sl:'q/'+sl}/#${who}.${town}`;
   const talk=btn('dial','카톡으로 묻기',async()=>{if(await out(`${say} ${b}\n${h?'여기 누르시면 바로 답하실 수 있어요.':'여기 누르면 바로 답할 수 있어.'}\n${link}`)&&!$('#note').textContent)tell('답장에 있는 링크를 누르면 수첩에 저절로 적혀요.')});
   const tel=store.get('tel',{})[who],call=el('a','dial line','전화로 묻기');call.href=tel?'tel:'+tel:'#tel';call.onclick=ev=>{if(!tel){ev.preventDefault();$('#telform').hidden=false;$('#tel').focus()}};
   const two=el('div','two');two.append(talk,call);
@@ -116,10 +126,9 @@ function draw(){
   const wx=weather(p,h,t),d=el('details');d.append(el('summary','','전화가 길어지면 날씨 얘기'),el('p','more',wx.say+' '+wx.then));
   const pre=el('a','plain see',`${p}${ga} 받는 화면 먼저 보기`);pre.href=link+'~try';
   A.append(tag,el('p','say',say),el('p','then',b),two,f,pre,w,d);
-  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!(last&&day>0)?`AI가 적은 집 말고, ${p}${ga} 진짜 가는 집을 물어서 적어 두세요.`:`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${label} 하나만 물어보세요.`;
-  if(e.x){const q=el('details');q.append(el('summary','','AI가 한 말'),el('p','',`${e.x.m}: “${e.x.t}”`));A.append(q)}
+  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!(last&&day>0)?'“아픈 데 없다”로 끝나는 전화, 무릎부터 물어보세요.':`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${kfor(k)} 물어보세요.`;
+  if(e&&e.x){const q=el('details');q.append(el('summary','','AI가 한 말'),el('p','',`${e.x.m}: “${e.x.t}”`));A.append(q)}
 }
-const LOCALKEY=k=>k.includes('-');
 async function loadSky(){
   sky=null;const at=town,g=region().g;if(!g)return;
   try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g[0]}&longitude=${g[1]}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=Asia%2FSeoul&forecast_days=4`,{signal:AbortSignal.timeout(6000)})).json(),d=j.daily;
@@ -135,7 +144,7 @@ if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExt
   const load=async u=>{const r=await fetch(root+u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r.json()};
   try{[D,T]=await Promise.all([load('data.json'),town==='etc'?{}:load('d/'+town+'.json')])}
   catch{clearTimeout(slow);const b=el('button','plain','다시 불러오기');b.type='button';b.onclick=()=>location.reload();$('#note').replaceChildren('물어볼 말을 불러오지 못했어요. 인터넷 연결을 확인해 주세요. ',b);if(!here)store.set('town','mokpo');return}
-  clearTimeout(slow);$('#note').textContent=town==='etc'?'이 지역은 GenRank.com이 아직 재지 않아 전국 이야기로 채웠어요.':'';
+  clearTimeout(slow);$('#note').textContent=town==='etc'?'이 지역은 GenRank.com이 아직 재지 않아 AI가 말한 이름 없이 물어볼 말만 적었어요.':'';
   if(here)store.set('town',here);
   $('#week').textContent=D.week.replace(/^(\d+)-(\d+)-(\d+)$/,(m,y,a,b)=>`${y}년 ${+a}월 ${+b}일 주`);
   for(const k in WHO)$('#person').add(new Option(WHO[k][0],k,0,k===who));
@@ -145,8 +154,8 @@ if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExt
   $('#person').onchange=e=>{who=e.target.value;store.set('who',who);cur=null;draw()};
   $('#town').onchange=e=>{town=e.target.value;store.set('town',town);location.href=root+(town==='etc'?'':'t/'+town+'/')};
   $('#fix').onsubmit=e=>{e.preventDefault();const t=$('#real').value.replace(/~/g,' ').trim();if(!t){$('#real').focus();return}$('#real').value='';setFix(cur,{t});$('#book').scrollIntoView({behavior:'smooth'})};
-  $('#same').onclick=()=>{setFix(cur,{ok:1,t:src(cur).top[0].n});$('#book').scrollIntoView({behavior:'smooth'})};
-  $('#share').onclick=()=>{const fx=fixes(),L=live().filter(k=>fx[k]);out(`${WHO[who][0]} 단골 수첩\n${L.map(k=>ROWS[k][1]+': '+fx[k].t).join('\n')}\n${home()}${here_()}#a=${who}${town==='etc'?'.etc':''}~${L.map(k=>ROWS[k][0]+(fx[k].ok?'-ok':'')+':'+encodeURIComponent(fx[k].t)).join('~')}`)};
+  $('#same').onclick=()=>{setFix(cur,body(cur)?{t:WELL}:{ok:1,t:src(cur).top[0].n});$('#book').scrollIntoView({behavior:'smooth'})};
+  $('#share').onclick=()=>{const fx=fixes(),L=live().filter(k=>fx[k]);out(`${WHO[who][0]} 병원 수첩\n${L.map(k=>ROWS[k][1]+': '+fx[k].t).join('\n')}\n급할 때 여기서 찾아.\n${home()}${here_()}#a=${who}${town==='etc'?'.etc':''}~${L.map(k=>ROWS[k][0]+(fx[k].ok?'-ok':'')+':'+encodeURIComponent(fx[k].t)).join('~')}`)};
   $('#send').onclick=send;
   const got=()=>{const n=take();draw();if(n){$('#left').textContent=(n>1?`${WHO[who][0]} 수첩을 받았어요. ${n}칸을 적었어요.`:`${WHO[who][0]} 답이 왔어요. 수첩에 적었어요.`);$('#person').value=who;$('#book').scrollIntoView()}};
   got();addEventListener('hashchange',got);loadSky();

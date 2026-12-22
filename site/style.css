@@ -28,7 +28,7 @@ select option{font-weight:400;background:var(--page)}
 .tag::after{content:"";order:1;flex:1;border-bottom:2px dotted var(--ink);transform:translateY(-4px)}
 .tag button{order:2;border:0;background:none;padding:8px 0;margin:-8px 0;color:var(--red);font-weight:800;cursor:pointer}
 .say{margin:0;font:700 23px/1.5 'Gowun Batang',serif;letter-spacing:-.02em}
-.then{margin:8px 0 0;padding-left:1.5em;text-indent:-1.5em;font-size:16px}
+.then{margin:8px 0 0;padding-left:1.4em;text-indent:-1.4em;font:700 23px/1.4 'Gowun Batang',serif;letter-spacing:-.02em}
 .then::before{content:"└ ";color:var(--red);font-weight:800}
 details{margin-top:8px;font-size:14.5px;color:var(--soft)}
 summary{cursor:pointer;padding:4px 0}
@@ -47,6 +47,7 @@ h2{margin:0;font-size:23px;font-weight:900;letter-spacing:-.04em}
 #note button{padding:4px 8px;margin:0;color:inherit}
 /* 빨간 펜으로 고치는 쪽 */
 #book{margin-top:14px;padding-top:16px;border-top:7px solid var(--rule)}
+h3{margin:24px 0 0;padding-bottom:4px;font-size:17px;font-weight:900;border-bottom:2px solid var(--rule)}
 #left{margin:4px 0 6px;font-weight:600}
 .row{padding:13px 0;border-bottom:1px solid var(--rule)}
 .entry{display:flex;gap:12px;align-items:baseline;margin:0}
@@ -82,6 +83,8 @@ footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-he
 .parent .about{margin:26px 0 0;font-size:26px;font-weight:800}
 .parent .name{margin:6px 0 10px;font:700 clamp(42px,13vw,72px)/1.15 'Gowun Batang',serif;letter-spacing:-.04em;border-bottom:7px solid var(--rule);padding-bottom:14px}
 .parent .many{margin:0}
+.parent .ask{margin:26px 0 14px;font-size:clamp(44px,13.5vw,76px);line-height:1.12;border-bottom:7px solid var(--rule);padding-bottom:16px}
+.parent #fix{margin-top:24px}
 .parent .spine{padding-top:12px}
 .parent .old{margin:6px 0 0}.parent .old .ai{font-size:32px;text-decoration-thickness:5px}
 .parent .plain{padding-left:0}

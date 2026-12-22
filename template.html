@@ -13,7 +13,7 @@
 <header>
   <p class="spine"><span>가정용</span><span id="week">{{week}}</span></p>
   <h1>전화할 핑계</h1>
-  <p class="lead">AI가 적은 집 말고, 엄마가 진짜 가는 집을 물어서 적어 두세요.</p>
+  <p class="lead">“아픈 데 없다”로 끝나는 전화, 무릎부터 물어보세요.</p>
 </header>
 <form id="who" onsubmit="return false">
   <label><select id="person" aria-label="누구께 물어보세요?"><option>엄마</option></select></label><span id="ga">가</span> 사시는 데는 <label><select id="town" aria-label="사시는 곳"></select></label>
@@ -22,16 +22,16 @@
 <section id="ask" aria-live="polite">{{first}}</section>
 <section id="got">
   <form id="fix"><label for="real" id="gotlabel">뭐라고 하세요?</label><div><input id="real" maxlength="24" placeholder="엄마가 말한 이름" autocomplete="off"><button>적기</button></div></form>
-  <button id="same" class="plain" type="button">AI가 맞대요</button>
+  <button id="same" class="plain" type="button">안 아프시대요</button>
 </section>
 <section id="book">
-  <h2 id="booktitle">엄마 단골 수첩</h2>
-  <p id="left">하나씩 물어서 채우면 내려갈 때, 꽃 보낼 때, 형제가 물을 때 꺼내 봅니다.</p>
+  <h2 id="booktitle">엄마 병원 수첩</h2>
+  <p id="left">전화할 때마다 한 칸씩 채우고, 급할 때 형제와 같이 봅니다.</p>
   <div id="rows"></div>
   <div id="give" hidden><button id="share" class="dial ink" type="button">형제에게 수첩 보내기</button><button id="send" class="plain" type="button">그림으로 보내기</button></div>
 </section>
 {{names}}
 <nav id="towns"><h2>다른 동네</h2>{{towns}}</nav>
-<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. AI 서비스 여섯 곳이 답에서 말한 이름이며, 품질이나 판매 순위가 아닙니다. 영업 여부는 가기 전에 확인하세요. 날씨: <a href="https://open-meteo.com/">Open-Meteo</a></p></footer>
+<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. AI 서비스 여섯 곳이 답에서 말한 이름을 셌습니다. 병원이나 가게를 권하는 것이 아니며 품질 순위도 아닙니다. 아플 때는 다니시는 병원이나 의사와 상의하고, 위급하면 119에 전화하세요. 날씨: <a href="https://open-meteo.com/">Open-Meteo</a></p></footer>
 </main>
 <script src="{{root}}app.js"></script></body></html>

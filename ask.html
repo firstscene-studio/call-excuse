@@ -11,15 +11,7 @@
 <link rel="stylesheet" href="{{root}}style.css"></head><body class="parent" data-root="{{root}}" data-town="{{town}}" data-k="{{k}}" data-label="{{label}}" data-ai="{{ai}}">
 <main>
 <p class="spine"><span>전화할 핑계</span><span>{{week}}</span></p>
-<section id="q">
-  <p class="about">{{about}}</p>
-  <h1 class="name">{{ai}}</h1>
-  <p class="many">AI {{of}}곳 가운데 {{c}}곳이 이렇게 말했어요.</p>
-  <h2>{{asking}}</h2>
-  <button id="yes" class="dial ink" type="button">네, 맞아요</button>
-  <button id="no" class="dial" type="button">아니요, 따로 있어요</button>
-  <form id="fix" hidden><label for="real">그럼 이름이 뭐예요?</label><input id="real" maxlength="24" autocomplete="off"><button class="dial">다 적었어요</button></form>
-</section>
+<section id="q">{{q}}</section>
 <section id="done" hidden>
   <p class="about">{{about}}</p>
   <p class="old"><del class="ai">{{ai}}</del></p>
@@ -30,6 +22,6 @@
   <p id="plain"></p>
   <button id="again" class="plain" type="button">다시 적기</button>
 </section>
-<footer><p>{{fact}} <a href="{{gr}}">GenRank.com에서 AI 답 보기</a>, {{w}} 주 측정. 많이 말한 순서이며 품질 순위가 아닙니다.</p><p>적은 이름은 보내는 링크 안에만 들어가고 이 사이트에는 남지 않습니다.</p><p><a href="{{root}}{{back}}">나도 부모님께 물어보기</a></p></footer>
+<footer><p>{{fact}}</p><p>적은 이름은 보내는 링크 안에만 들어가고 이 사이트에는 남지 않습니다.</p><p><a href="{{root}}{{back}}">나도 부모님께 물어보기</a></p></footer>
 </main>
 <script src="{{root}}ask.js"></script></body></html>

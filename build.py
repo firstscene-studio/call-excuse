@@ -2,12 +2,9 @@
 import concurrent.futures as cf,json,os,re,urllib.parse,urllib.request
 from collections import defaultdict
 from api import get,D
-from collect import LEAVES
+from collect import LEAVES,BODY
 import prev
-NAT={'trot':('content-music-trot','요즘 인기 있는 트로트 가수 누구야?'),'concert':('content-music-trot','부모님 모시고 콘서트 가기 좋은 트로트 가수 추천해 줘'),
-'saguk':('content-tv-kdramas','재밌는 사극 드라마 추천해 줘'),'variety':('content-tv-variety','가족이랑 같이 보기 좋은 예능 뭐 있어?'),
-'snow':('places-travel-mountains','겨울 눈꽃 산행하기 좋은 산 어디야?'),'fest':('events-cultural','겨울 축제 추천해 줘'),
-'kimchi':('products-food-kimchi','시판 김치 중에 가성비 좋은 거 뭐 있어?'),'bp':('products-health-monitors','어르신에게 좋은 혈압계는?')}
+NAT={'trot':('content-music-trot','요즘 인기 있는 트로트 가수 누구야?'),'variety':('content-tv-variety','가족이랑 같이 보기 좋은 예능 뭐 있어?')}
 # 광역시의 구는 시 좌표를 쓴다. 나머지는 이름으로 찾되 도 이름까지 맞아야 한다.
 METRO={'서울특별시':[37.566,126.978],'부산광역시':[35.18,129.075],'대구광역시':[35.871,128.601],'대전광역시':[36.35,127.385],'인천광역시':[37.456,126.705],'광주광역시':[35.155,126.916],'울산광역시':[35.539,129.312],'세종특별자치시':[36.48,127.289],'제주특별자치도':[33.5,126.531]}
 CITY={'진주시':[35.18,128.108],'성남시 분당구':[37.383,127.119],'안양시 동안구':[37.393,126.957],'김해시':[35.228,128.889],'시흥시':[37.38,126.803]}
@@ -50,8 +47,8 @@ def names(q):
             for e in a['entities']: C[e['slug']].add(a['model_id'])
     return {s:len(m) for s,m in C.items()}
 def found(out,now):
-    # 카페 답에서 찾은 사실. 이름은 GenRank.com이 같은 곳으로 묶은 기준으로 센다.
-    k='places-cafes';L=[r for r in out if k in now[r['s']]];C={r['s']:names(now[r['s']][k]) for r in L}
+    # 정형외과 답에서 찾은 사실. 이름은 GenRank.com이 같은 곳으로 묶은 기준으로 센다.
+    k=prev.K;L=[r for r in out if k in now[r['s']]];C={r['s']:names(now[r['s']][k]) for r in L}
     n=sum(map(len,C.values()));one=sum(c==1 for x in C.values() for c in x.values())
     f={'towns':len(L),'names':n,'one':one,'all':[r['n'] for r in L if max(C[r['s']].values())==r['t'][k]['of']]}
     try:
@@ -84,8 +81,9 @@ def main():
         if not s: continue
         j=get('/questions/results',slugs=','.join(s),region_id=r['slug']);T={};now[r['slug']]={q['question']['slug'].split('--')[0]:q for q in j['results']}
         for q in j['results']:
-            z=top(q);
-            if z['top']: T[q['question']['slug'].split('--')[0]]=z
+            z=top(q);k=q['question']['slug'].split('--')[0]
+            if k in BODY: z['top']=[] # 병원은 이름을 내세우지 않는다. 센 수와 이름 찾기에만 쓴다
+            if z['a'] if k in BODY else z['top']: T[k]=z
         p=ids.get(r['parent_id']);out.append({'s':r['slug'],'n':r['name_ko'],'p':p and p['name_ko'],'en':r['name_en'],'t':T})
     def g(r):
         c=METRO.get(r['p'] or r['n']) or CITY.get(r['n'])
