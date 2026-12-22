@@ -92,3 +92,4 @@ footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-he
 .parent #mine{margin:4px 0 22px;font-size:clamp(60px,19vw,110px);line-height:1}
 .parent #note{margin:0;padding:0}.parent #note:not(:empty){padding:14px}
 .parent footer{font-size:15px}
+.verdict a{white-space:nowrap}
