@@ -5,6 +5,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Gothic
 main{max-width:600px;margin:0 auto;padding:0 18px 48px}
 a{color:inherit;text-underline-offset:3px}
 button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 header{padding:12px 0 14px}
 .spine{display:flex;justify-content:space-between;margin:0;padding-bottom:7px;border-bottom:2px solid var(--rule);font-size:13px;font-weight:600}

@@ -5,7 +5,7 @@ on:
   schedule: [{cron: '0 1 * * 1'}]
   workflow_dispatch:
 permissions: {contents: read, pages: write, id-token: write}
-concurrency: {group: pages}
+concurrency: {group: pages, cancel-in-progress: true}
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -15,8 +15,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      # 비밀 키를 아직 넣지 않았으면 저장소에 있는 자료로 올린다
-      - if: env.GENRANK_API_KEY != ''
+      # 코드만 올릴 때는 저장소에 있는 자료를 쓴다. 매주 예약과 직접 실행 때만 새로 받는다
+      - if: env.GENRANK_API_KEY != '' && github.event_name != 'push'
         run: python build.py && python pages.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
