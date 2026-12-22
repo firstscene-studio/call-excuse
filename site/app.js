@@ -123,6 +123,7 @@ async function loadSky(){
   $('#town').onchange=e=>{town=e.target.value;store.set('town',town);location.href=root+(town==='etc'?'':'t/'+town+'/')};
   $('#dial').onclick=e=>{if(!store.get('tel',{})[who]){e.preventDefault();$('#telform').hidden=false;$('#tel').focus()}};
   $('#telform').onsubmit=e=>{e.preventDefault();const v=$('#tel').value.replace(/[^\d+]/g,'');if(v.length<8){$('#tel').focus();return}store.set('tel',{...store.get('tel',{}),[who]:v});$('#tel').value='';$('#telform').hidden=true;draw()};
+  if(/iPhone|iPad|Macintosh/.test(navigator.userAgent)){const c=$('#cal');c.href=root+'call.ics';c.removeAttribute('target')} // 애플은 달력 파일이 바로 열린다
   $('#send').onclick=send;
   draw();loadSky();
 })();
