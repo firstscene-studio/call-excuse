@@ -1,0 +1,75 @@
+/* 노란 전화번호부: 누런 갱지, 검은 활자, 빨간 도장색 하나 */
+:root{--paper:#f6d23c;--page:#fdf6dc;--ink:#1b1a17;--soft:#5d5644;--red:#c22a1c;--rule:#1b1a17}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Gothic A1',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:600px;margin:0 auto;padding:0 18px 48px}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{padding:12px 0 14px}
+.spine{display:flex;justify-content:space-between;margin:0;padding-bottom:7px;border-bottom:2px solid var(--rule);font-size:13px;font-weight:600}
+h1{margin:16px 0 4px;font-size:clamp(50px,16.4vw,96px);line-height:.98;font-weight:900;letter-spacing:-.065em}
+.lead{margin:0;font-size:17px;font-weight:600}
+#who{padding:12px 0 16px;border-top:7px solid var(--rule);font-size:21px;line-height:1.95;font-weight:600}
+select{appearance:none;border:0;border-bottom:3px solid var(--red);border-radius:0;background:none;padding:2px 24px 0 2px;font-weight:900;cursor:pointer;max-width:215px;field-sizing:content;
+background-image:linear-gradient(45deg,transparent 50%,var(--red) 50%),linear-gradient(-45deg,transparent 50%,var(--red) 50%);background-size:7px 7px;background-position:right 11px center,right 4px center;background-repeat:no-repeat}
+select option{font-weight:400;background:var(--page)}
+/* 통화거리 세 줄 */
+#lines{list-style:none;margin:0 -18px;padding:0 18px;background:var(--page);border-top:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+#lines>li{padding:18px 0 16px;border-bottom:1px solid var(--rule)}
+#lines>li:last-child{border:0}
+.tag{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:14px;font-weight:800}
+.tag::after{content:"";order:1;flex:1;border-bottom:2px dotted var(--ink);transform:translateY(-4px)}
+.tag button{order:2;border:0;background:none;padding:8px 0;margin:-8px 0;color:var(--red);font-weight:800;cursor:pointer}
+.say{margin:0;font:700 23px/1.5 'Gowun Batang',serif;letter-spacing:-.02em}
+.then{margin:8px 0 0;padding-left:1.5em;text-indent:-1.5em;font-size:16px}
+.then::before{content:"└ ";color:var(--red);font-weight:800}
+details{margin-top:8px;font-size:14.5px;color:var(--soft)}
+summary{cursor:pointer;padding:4px 0}
+details p{margin:4px 0 0}
+#call{padding:20px 0 6px;text-align:center}
+.dial{display:block;padding:17px;background:var(--red);color:#fff;font-size:22px;font-weight:900;text-decoration:none;border-radius:4px}
+.plain{margin-top:8px;padding:11px;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#telform{padding:14px 0 0;text-align:left}
+form>div{display:flex;gap:8px;margin-top:6px}
+input{flex:1;min-width:0;padding:12px;border:2px solid var(--rule);border-radius:4px;background:var(--page)}
+form button{padding:0 18px;border:2px solid var(--rule);border-radius:4px;background:var(--ink);color:var(--paper);font-weight:800;cursor:pointer}
+h2{margin:0;font-size:23px;font-weight:900;letter-spacing:-.04em}
+.src{margin:8px 0 0;font-size:14px}
+#note{margin:0 -18px;padding:0 18px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:600}
+#note:not(:empty){padding:10px 18px}
+#note button{padding:4px 8px;margin:0;color:inherit}
+/* 빨간 펜으로 고치는 쪽 */
+#book{margin-top:14px;padding-top:16px;border-top:7px solid var(--rule)}
+#left{margin:4px 0 6px}
+.row{padding:13px 0;border-bottom:1px solid var(--rule)}
+.entry{display:flex;gap:12px;align-items:baseline;margin:0}
+.entry .k{flex:0 0 3.4em;font-weight:800;font-size:15px}
+.ai{font:700 20px/1.4 'Gowun Batang',serif}
+del.ai{text-decoration:line-through 3px var(--red)}
+.ok .ai{outline:3px solid var(--red);outline-offset:3px;border-radius:50%/60%;padding:0 8px}
+.pen{margin:-2px 0 0 1.6em;color:var(--red);font:400 40px/1.1 'Nanum Pen Script',cursive;transform:rotate(-1.5deg);transform-origin:left}
+.verdict{margin:6px 0 0;font-size:15px;font-weight:600}
+.verdict button{border:0;background:none;padding:6px;font-size:14px;text-decoration:underline;cursor:pointer}
+.fixer{display:flex;gap:6px;margin-top:8px}
+.fixer input{padding:9px 11px}
+.fixer button{padding:0 13px}
+.fixer .same{background:none;color:var(--ink)}
+.ink{width:100%;margin-top:18px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
+#book .plain{display:block;margin:8px auto 0}
+#found{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
+#found p{margin:6px 0 0}
+#found ul{margin:8px 0;padding-left:1.1em}
+#found li{margin:6px 0;font-size:18px}
+footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-height:1.65}
+@media(min-width:720px){main{padding:0 40px 60px}#lines{margin:0 -40px;padding:0 40px}#note{margin:0 -40px}#note:not(:empty){padding:10px 40px}#who{font-size:26px}.say{font-size:27px}}
+/* 이번 주에 나온 이름, 다른 동네 */
+#names,#towns{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
+#names dl{margin:10px 0 0}
+#names dt{margin-top:12px;font-weight:800}
+#names dd{margin:0}
+#towns p{margin:8px 0 0;line-height:2}
+#towns a{white-space:nowrap;margin-right:.55em}
+.show{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:8px 0 0}
+.show .pen{margin:0;font-size:38px}
+.show .ai{border-bottom:3px solid var(--red)}

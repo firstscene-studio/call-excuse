@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website"><meta property="og:title" content="{{title}}"><meta property="og:description" content="{{desc}}">
+<meta property="og:url" content="{{url}}"><meta property="og:image" content="{{img}}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23f6d23c' d='M0 0h8v8H0z'/%3E%3Cpath d='M1 1h6v2H1zM1 5h4v2H1z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="{{root}}style.css"></head><body data-root="{{root}}" data-town="{{town}}">
+<main>
+<header>
+  <p class="spine"><span>가정용</span><span id="week">{{week}}</span></p>
+  <h1>전화할 핑계</h1>
+  <p class="lead">AI가 적은 동네 이름, 전화해서 물어보고 빨간 펜으로 고치세요.</p>
+  <p class="show"><span class="ai">{{ai}}</span> <span class="pen">여기 맞아?</span></p>
+</header>
+<form id="who" onsubmit="return false">
+  <label><select id="person" aria-label="누구께 전화하세요?"></select></label><span id="ke">한테</span> 전화할 건데,<br>
+  사시는 데는 <label><select id="town" aria-label="사시는 곳"></select></label><span>이야.</span>
+</form>
+<ol id="lines" aria-live="polite">{{first}}</ol>
+<p id="note" role="status"></p>
+<section id="call">
+  <a id="dial" class="dial" href="#tel">전화번호 적기</a>
+  <form id="telform" hidden><label for="tel">번호는 이 휴대폰에만 저장돼요</label><div><input id="tel" type="tel" autocomplete="off" inputmode="tel" placeholder="010-0000-0000"><button>저장</button></div></form>
+</section>
+<section id="book">
+  <h2>끊고 나서, 빨간 펜으로 고치기</h2>
+  <p id="left">AI가 적은 이름을 부모님이 알려 준 진짜 이름으로 고칩니다.</p>
+  <div id="rows"></div>
+  <button id="send" class="dial ink" type="button" hidden>고친 쪽 그림으로 보내기</button>
+  <button id="cal" class="plain" type="button">다음 빈칸은 일요일 저녁에 묻기</button>
+</section>
+{{names}}
+<nav id="towns"><h2>다른 동네</h2>{{towns}}</nav>
+<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>. AI 서비스 여섯 곳이 답에서 말한 이름이며, 품질이나 판매 순위가 아닙니다. 영업 여부는 가기 전에 확인하세요. 날씨: <a href="https://open-meteo.com/">Open-Meteo</a></p></footer>
+</main>
+<script src="{{root}}app.js"></script></body></html>
