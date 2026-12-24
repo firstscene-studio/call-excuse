@@ -15,7 +15,8 @@ LABEL={**LEAF,'trot':'가수','variety':'예능'}
 many=lambda n:f"{n}개{'나' if n>9 else ''}"
 DO={'전라남도':'전남','경상남도':'경남','경상북도':'경북','충청남도':'충남','충청북도':'충북'}
 def full(r): return r['n'] if not r['p'] else f"{DO.get(r['p']) or re.sub('(특별시|광역시|특별자치도|도)$','',r['p'])} {r['n']}"
-import hashlib
+import hashlib,shutil
+for x in ('app.js','ask.js','status.js','style.css'): shutil.copyfile(os.path.join(D,'src',x),os.path.join(S,x)) # 원본은 src/, 올리는 것은 site/
 V=hashlib.md5(b''.join(open(os.path.join(S,f),'rb').read() for f in ('app.js','ask.js','status.js','style.css'))).hexdigest()[:6] # 고치면 휴대폰이 새 파일을 받게
 def write(path,s):
     if path.endswith('.html'): s=re.sub(r'((?:app|ask|status)\.js|style\.css)"',rf'\1?v={V}"',s)
