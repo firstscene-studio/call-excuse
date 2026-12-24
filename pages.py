@@ -16,9 +16,9 @@ many=lambda n:f"{n}개{'나' if n>9 else ''}"
 DO={'전라남도':'전남','경상남도':'경남','경상북도':'경북','충청남도':'충남','충청북도':'충북'}
 def full(r): return r['n'] if not r['p'] else f"{DO.get(r['p']) or re.sub('(특별시|광역시|특별자치도|도)$','',r['p'])} {r['n']}"
 import hashlib
-V=hashlib.md5(b''.join(open(os.path.join(S,f),'rb').read() for f in ('app.js','ask.js','style.css'))).hexdigest()[:6] # 고치면 휴대폰이 새 파일을 받게
+V=hashlib.md5(b''.join(open(os.path.join(S,f),'rb').read() for f in ('app.js','ask.js','status.js','style.css'))).hexdigest()[:6] # 고치면 휴대폰이 새 파일을 받게
 def write(path,s):
-    if path.endswith('.html'): s=re.sub(r'((?:app|ask)\.js|style\.css)"',rf'\1?v={V}"',s)
+    if path.endswith('.html'): s=re.sub(r'((?:app|ask|status)\.js|style\.css)"',rf'\1?v={V}"',s)
     f=os.path.join(S,path);os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'w',encoding='utf-8').write(s)
 def short(r):
     n=r['n'];m={'성남시 분당구':'분당','안양시 동안구':'안양'}.get(n)
@@ -37,6 +37,23 @@ def names(r):
         A=z['a'];one=sum(c==1 for _,c in A);L='' if k in BODY else ', '.join(f"{h(e['n'])} ({z['of']}곳 중 {e['c']}곳)" for e in z['top'])+'<br>'
         out+=f"<dt>{LEAF[k]}</dt><dd>{L}이름 {len(A)}개가 나왔고 {one}개는 AI 한 곳만 말했습니다. <a href=\"{GR}q/{z['s']}\">GenRank.com에서 답 보기</a>, {z['w']} 주 측정</dd>"
     return out+'</dl></section>'
+def proof(r):
+    # 고른 동네의 이번 주 AI 답을 따져 본 표. app.js의 proof()와 같은 줄을 쓴다
+    z=r['t'].get(KNEE)
+    if not z: return '<section id="proof" hidden><h2 id="prooftitle"></h2><dl id="prooflist"></dl><p>엄마가 다니시는 데는 AI가 모릅니다. <a id="prooflink"></a></p></section>'
+    c=[n for _,n in z['a']];L=[('AI 여섯 곳이 말한 이름',f'{len(c)}개',''),('그중 한 곳만 말한 이름',f'{c.count(1)}개',''),(f"{' 한 두 세 네 다섯 여섯'.split(' ')[z['of']]} 곳이 다 말한 이름",f"{c.count(z['of'])}개",'')]
+    if z.get('v'): L.append(('이번 주에 빠진 지난주 이름',f"{z['v'][1]}개",''))
+    if z.get('g'): L.append(('네이버 AI가 댄 출처','AI 답을 센 순위표' if z['g'][1] else '순위표 없음',' class="red"' if z['g'][1] else ''))
+    return f"<section id=\"proof\"><h2 id=\"prooftitle\">AI가 말한 {h(short(r))} 정형외과</h2><dl id=\"prooflist\">"+''.join(f'<div><dt>{a}</dt><dd{x}>{b}</dd></div>' for a,b,x in L)+f"</dl><p>엄마가 다니시는 데는 AI가 모릅니다. <a id=\"prooflink\" href=\"{GR}q/{z['s']}\">{z['w']} 주 GenRank.com에서 답 보기</a></p></section>"
+def cell(r):
+    # 72칸 표에 넣을 짧은 이름: 강남, 해운대, 목포. 서구·중구는 시 이름을 붙인다
+    return r['n'][:-1] if r['n'].endswith('구') and len(r['n'])>2 and ' ' not in r['n'] else short(r)
+def grid(R,root):
+    # 동네 한 칸씩: 지난주부터 순위표를 댄 곳(검정), 이번 주에 새로 댄 곳(빨강), 대지 않은 곳(빈칸)
+    X=[(r,r['t'][KNEE]['g']) for r in R if r['t'].get(KNEE,{}).get('g')]
+    say=lambda g:'지난주에도 이번 주에도 댔음' if g[0] and g[1] else '이번 주에 새로 댔음' if g[1] else '이번 주에는 대지 않음'
+    n=[sum(bool(g[0] and g[1]) for _,g in X),sum(bool(g[1] and not g[0]) for _,g in X),sum(not g[1] for _,g in X)]
+    return f"<ul class=\"key\"><li class=\"old\">지난주부터 {n[0]}곳</li><li class=\"new\">이번 주 새로 {n[1]}곳</li><li>대지 않음 {n[2]}곳</li></ul><ol id=\"grid\">"+''.join(f"<li class=\"{('old' if g[0] else 'new') if g[1] else ''}\"><a href=\"{root}t/{r['s']}/\" title=\"{h(full(r))}: {say(g)}\">{h(cell(r))}</a></li>" for r,g in X)+'</ol>'
 def og(path,big,small,ai):
     f=os.path.join(S,path)
     if os.path.exists(f): return
@@ -58,7 +75,15 @@ def main():
     moved=f"<li>지난주에 제일 많이 나온 정형외과가 이번 주에 바뀐 동네는 <b>{f['prev']}곳 중 {f['moved']}곳</b>입니다.</li>" if f.get('prev') else ''
     lost=f"같은 AI가 지난주에 말한 정형외과의 {round(100-100*f['again']/f['said'])}%를 이번 주에는 말하지 않았습니다" if f.get('said') else 'AI는 엄마가 다니는 병원을 모릅니다'
     how=f"{f['towns']}개 동네의 정형외과를 일주일 뒤 같은 AI에게 다시 물었습니다. 지난주에 말한 이름 {f['said']:,}번 가운데 {f['again']:,}번만 다시 나왔습니다." if f.get('said') else f"AI 여섯 곳에 {f['towns']}개 동네 정형외과를 물었습니다."
-    found=f"<section id=\"found\"><h2>{lost}</h2><p>{how}</p><ul><li>나온 이름 {f['names']:,}개 중 <b>{pc}%는 AI 한 곳만</b> 말했습니다.</li><li>여섯 곳이 다 같은 이름을 말한 동네는 <b>{f['towns']}곳 중 {len(f['all'])}곳</b>입니다.</li>{moved}</ul><p>엄마가 다니는 병원은 엄마만 압니다. 그래서 엄마께 물어봅니다. <a href=\"{GR}c/services-health-orthopedics\">GenRank.com 정형외과 분야</a>, {J['week']} 주 측정. 이름은 GenRank.com이 같은 곳으로 묶은 기준이며, 병원을 권하거나 견주는 숫자가 아닙니다.</p></section>"
+    lp=f.get('loop')
+    def found(root):
+        # 이 서비스가 찾은 사실. 숫자는 build.py의 found()가 매주 다시 센다
+        src=f"<a href=\"{GR}c/services-health-orthopedics\">GenRank.com 정형외과 분야</a>, {J['week']} 주 측정."
+        rest=f"<h3>같은 AI도 일주일 뒤엔 딴 병원을 말합니다</h3><p>{how}</p><ul><li>나온 이름 {f['names']:,}개 중 <b>{pc}%는 AI 한 곳만</b> 말했습니다.</li><li>여섯 곳이 다 같은 이름을 말한 동네는 <b>{f['towns']}곳 중 {len(f['all'])}곳</b>입니다.</li>{moved}</ul>"
+        end=f"<p>엄마가 다니는 병원은 엄마만 압니다. 그래서 엄마께 물어봅니다.</p><p class=\"src\">{src} 이름은 GenRank.com이 같은 곳으로 묶은 기준이며, 병원을 권하거나 견주는 숫자가 아닙니다.</p></section>"
+        if not lp or not lp[2]: return f"<section id=\"found\"><h2>{lost}</h2>{rest}{end}"
+        n,a,b,c=lp;grew=f"일주일 만에 {n}곳 중 {a}곳에서 <b>{b}곳</b>으로 늘었습니다." if b>a else f"{n}곳 중 지난주 {a}곳, 이번 주 <b>{b}곳</b>입니다."
+        return f"<section id=\"found\"><h2>AI가 AI한테 듣고 병원을 말합니다</h2><p>네이버 검색 맨 위에 나오는 AI 브리핑에 정형외과를 묻고, 무엇을 보고 답했는지 출처를 열어 봤습니다. <b>AI들의 답을 세어 만든 순위표</b>를 출처로 댄 동네가 {grew}</p>{grid(R,root)}<p>그중 {c}곳에서는 답에도 “GenRank.com 순위”라고 적고 병원을 소개했습니다. 그 순위는 진료가 아니라 AI가 말한 횟수입니다.</p>{rest}{end}"
     y,a,b=J['week'].split('-');week=f'{y}년 {int(a)}월 {int(b)}일 주'
     def page(path,**v):
         s=re.sub(r'\{\{(\w+)\}\}',lambda m:v[m[1]],T);write(path,s)
@@ -70,10 +95,10 @@ def main():
     og('og/ask.png','어디로 가세요?','이름만 적어서 답장하시면 됩니다','가입도 설치도 없어요')
     pic=lambda s:URL+('og/'+s if os.path.exists(os.path.join(S,'og',s)) else 'og/home.png')
     m=next(r for r in R if r['s']=='mokpo')
-    page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 병원 수첩',desc='따로 사는 부모님이 어느 병원에 다니시는지, 무릎부터 하나씩 카톡이나 전화로 물어보고 수첩에 모읍니다. 급할 때 형제가 같이 봅니다.',url=URL,img=URL+'og/home.png',root='./',town='',week=week,first=line(m),names=found,towns=towns('./'))
+    page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 병원 수첩',desc='따로 사는 부모님이 어느 병원에 다니시는지, 무릎부터 하나씩 카톡이나 전화로 물어보고 수첩에 모읍니다. 급할 때 형제가 같이 봅니다.',url=URL,img=URL+'og/home.png',root='./',town='',week=week,first=line(m),proof=proof(m),names=found('./'),towns=towns('./'))
     for r in R:
         n=full(r);og(f"og/{r['s']}.png",'전화할 핑계',f'{n} 엄마는 무릎 아프면 어디로 가셔?','엄마 병원 수첩을 채워 보세요')
-        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 병원 수첩 | 전화할 핑계',desc=h(f'{n} 사시는 부모님이 다니시는 정형외과, 안과, 치과, 한의원을 하나씩 물어서 적어 두고, 급할 때 형제와 같이 보세요.'),url=f"{URL}t/{r['s']}/",img=pic(r['s']+'.png'),root='../../',town=r['s'],week=week,first=line(r),names=found+names(r),towns=towns('../../'))
+        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 병원 수첩 | 전화할 핑계',desc=h(f'{n} 사시는 부모님이 다니시는 정형외과, 안과, 치과, 한의원을 하나씩 물어서 적어 두고, 급할 때 형제와 같이 보세요.'),url=f"{URL}t/{r['s']}/",img=pic(r['s']+'.png'),root='../../',town=r['s'],week=week,first=line(r),proof=proof(r),names=found('../../')+names(r),towns=towns('../../'))
     A=open(os.path.join(D,'ask.html'),encoding='utf-8').read();Q=[]
     FIX='<label for="real">{l}</label><input id="real" maxlength="24" autocomplete="off"><button class="dial{c}">다 적었어요</button></form>'
     def ask(path,k,z,root,town='',t='',back=''):

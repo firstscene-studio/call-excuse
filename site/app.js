@@ -106,16 +106,27 @@ function weather(p,h,t){
    :[`${day} 낮에 ${hi}도${h?'래요. 산책하시기 괜찮겠어요.':'래. 산책하기 괜찮겠다.'}`,h?'요즘도 걸으러 나가세요?':'요즘도 걸으러 나가?'];
   return {tag:'날씨',say:`${p}, ${b} ${f[0]}`,then:f[1],wx:1};
 }
+// 고른 동네와 칸에 맞춰, 이번 주 AI 답을 따져 본 표. 첫 HTML에는 pages.py의 proof()가 같은 표를 넣는다
+function proof(k){
+  const z=T[k],what=ROWS[k][4],box=$('#proof');box.hidden=!z||!what;if(box.hidden)return;
+  const n=x=>x+'개',R=[['AI 여섯 곳이 말한 이름',n(z.a.length)],['그중 한 곳만 말한 이름',n(z.a.filter(x=>x[1]===1).length)],[`${NUM[z.of]} 곳이 다 말한 이름`,n(z.a.filter(x=>x[1]===z.of).length)]];
+  if(z.v)R.push(['이번 주에 빠진 지난주 이름',n(z.v[1])]);
+  if(z.g)R.push(['네이버 AI가 댄 출처',z.g[1]?'AI 답을 센 순위표':'순위표 없음',z.g[1]]);
+  $('#prooftitle').textContent=`AI가 말한 ${short(region())} ${what}`;
+  $('#prooflist').replaceChildren(...R.map(([a,b,red])=>{const d=el('div');d.append(el('dt','',a),el('dd',red?'red':'',b));return d}));
+  const g=$('#prooflink');g.href=GR+z.s;g.textContent=`${z.w} 주 GenRank.com에서 답 보기`;
+}
 function draw(){
   const A=$('#ask'),L=live(),fx=fixes(),[p,ke,h,ga]=WHO[who];$('#ga').textContent=ga;$('#real').placeholder=`${p}${ga} 말한 이름`;$('#gotlabel').textContent=`${p}${ga} 뭐래요?`;
   if(h)$('#gotlabel').textContent=`${p}이 뭐라고 하세요?`;
   A.textContent='';
   const open=L.filter(k=>!fx[k]),k=cur&&L.includes(cur)?cur:open[0];$('#got').hidden=!k;book();
   if(!k){A.append(el('p','say','다 물어봤어요. 이제 수첩을 꺼내 쓰세요.'));cur=null;return}
-  cur=k;const z=src(k),[sl,label,,,what]=ROWS[k],t=short(region()),e=what?null:z.top[0],[a,b]=what?SAY[k](p,h,t,z?z.a.length:0):SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
+  proof(k);cur=k;const z=src(k),[sl,label,,,what]=ROWS[k],t=short(region()),e=what?null:z.top[0],[a,b]=what?SAY[k](p,h,t,z?z.a.length:0):SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
   $('#same').textContent=what?h?'안 아프시대요':'안 아프대요':'AI가 맞대요';$('#real').placeholder=what?'병원 이름':`${p}${ga} 말한 이름`;
   const tag=el('p','tag');tag.append(el('span','',label));if(L.length>1)tag.append(btn('','다른 걸 물을래요',()=>{const P=open.length>1?open:L;cur=P[(P.indexOf(k)+1)%P.length];draw()}));
   const w=el('p','src');if(z){const one=z.a.filter(x=>x[1]===1).length,g=el('a','',`${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';
+    if(z.g&&z.g[1]){const l=el('a','loop',`네이버 AI가 ${t} 정형외과를 말하며 댄 출처에, AI들의 답을 센 순위표가 있었어요.`);l.href='#found';w.append(l,' ')}
     w.append(what?`이름 ${z.a.length}개 중 ${one}개는 AI 한 곳만 말했어요. 병원을 권하는 게 아니라 말을 꺼내는 데만 써요. `:`AI ${z.of}곳 중 ${e.c}곳이 말한 이름이에요. `,g)}
   const link=`${home()}${T[k]?here_()+sl:'q/'+sl}/#${who}.${town}`;
   const talk=btn('dial','카톡으로 묻기',async()=>{if(await out(`${say} ${b}\n${h?'여기 누르시면 바로 답하실 수 있어요.':'여기 누르면 바로 답할 수 있어.'}\n${link}`)&&!$('#note').textContent)tell('답장에 있는 링크를 누르면 수첩에 저절로 적혀요.')});
@@ -135,16 +146,15 @@ async function loadSky(){
     if(at!==town)return;
     // 사흘 안에서 가장 말 꺼내기 좋은 날: 눈 > 비 > 추위 > 내일
     const v=[0,1,2].map(i=>({lo:Math.round(d.temperature_2m_min[i]),hi:Math.round(d.temperature_2m_max[i]),rain:d.precipitation_sum[i],snow:d.snowfall_sum[i],day:['오늘','내일','모레'][i]}));
-    sky=v.find(x=>x.snow>=1)||v.find(x=>x.rain>=3)||v.find(x=>x.lo<=-5)||v[1];const [p,,h]=WHO[who],m=$('.more'),x=weather(p,h,short(region()));if(m)m.textContent=x.say+' '+x.then}catch{/* 날씨가 없으면 안부 문장이 그대로 남는다 */}
+    sky=v.find(x=>x.snow>=1)||v.find(x=>x.rain>=3)||v.find(x=>x.lo<=-5)||v[1];const [p,,h]=WHO[who],m=$('.more'),x=weather(p,h,short(region()));if(m)m.textContent=x.say+' '+x.then}catch{const m=$('.more');if(m&&at===town)m.textContent+=' (날씨를 받지 못해 안부만 적었어요)'}
 }
 // 카카오톡 안 브라우저는 저장소가 따로라 수첩이 둘로 갈린다. 늘 쓰는 브라우저로 넘긴다
 if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
 (async()=>{
-  const slow=setTimeout(()=>{$('#note').textContent='물어볼 말을 적는 중이에요. 신호가 약하면 조금 걸려요.'},2000);
-  const load=async u=>{const r=await fetch(root+u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;return r.json()};
-  try{[D,T]=await Promise.all([load('data.json'),town==='etc'?{}:load('d/'+town+'.json')])}
-  catch{clearTimeout(slow);const b=el('button','plain','다시 불러오기');b.type='button';b.onclick=()=>location.reload();$('#note').replaceChildren('물어볼 말을 불러오지 못했어요. 인터넷 연결을 확인해 주세요. ',b);if(!here)store.set('town','mokpo');return}
-  clearTimeout(slow);$('#note').textContent=town==='etc'?'이 지역은 GenRank.com이 아직 재지 않아 AI가 말한 이름 없이 물어볼 말만 적었어요.':'';
+  const got_=await Status.load([root+'data.json',town!=='etc'&&root+'d/'+town+'.json']);
+  if(!got_){if(!here)store.set('town','mokpo');return}
+  [D,T]=got_;
+  if(town==='etc')Status.empty();else if(!T['services-health-orthopedics'])Status.empty(short(region()),'정형외과');
   if(here)store.set('town',here);
   $('#week').textContent=D.week.replace(/^(\d+)-(\d+)-(\d+)$/,(m,y,a,b)=>`${y}년 ${+a}월 ${+b}일 주`);
   for(const k in WHO)$('#person').add(new Option(WHO[k][0],k,0,k===who));

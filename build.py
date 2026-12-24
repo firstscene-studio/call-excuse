@@ -46,6 +46,13 @@ def names(q):
         if a['status']=='ok':
             for e in a['entities']: C[e['slug']].add(a['model_id'])
     return {s:len(m) for s,m in C.items()}
+NAVER='serpapi/naver-ai-overview' # 네이버 검색 맨 위에 나오는 AI 브리핑
+def loop(q):
+    # 네이버 AI 브리핑이 댄 출처에 GenRank.com(AI 답을 센 순위표)이 있나: 1, 0, 답이 없으면 None. 둘째 값은 본문에도 적었나
+    for a in q['responses']:
+        if a['model_id']==NAVER and a['status']=='ok':
+            return int(any(re.search(r'(^|\.)genrank\.com$',c.get('domain') or '') for c in a.get('citations') or [])),int(bool(re.search(r'genrank\.com[^\n]{0,12}순위',a['response_text'],re.I)))
+    return None,0
 def found(out,now):
     # 정형외과 답에서 찾은 사실. 이름은 GenRank.com이 같은 곳으로 묶은 기준으로 센다.
     k=prev.K;L=[r for r in out if k in now[r['s']]];C={r['s']:names(now[r['s']][k]) for r in L}
@@ -63,6 +70,11 @@ def found(out,now):
             A,B=by(Q[s]),by(now[s][k])
             for m in A.keys()&B.keys(): said+=len(A[m]);again+=len(A[m]&B[m])
         f['said'],f['again']=said,again
+        # AI가 AI 답을 센 표를 근거로 삼은 동네: [동네 수, 지난주, 이번 주, 이번 주 본문에 순위까지 적은 곳]
+        X={s:(loop(Q[s]),loop(now[s][k])) for s in T};X={s:x for s,x in X.items() if None not in (x[0][0],x[1][0])}
+        f['loop']=[len(X),sum(x[0][0] for x in X.values()),sum(x[1][0] for x in X.values()),sum(x[1][1] for x in X.values())]
+        for r in L:
+            if r['s'] in X: r['t'][k]['g']=[X[r['s']][0][0],X[r['s']][1][0]]
         for r in L:
             if r['s'] in T: r['t'][k]['v']=[len(P[r['s']]),len(P[r['s']].keys()-C[r['s']].keys())]
     except (Exception,SystemExit) as e: print('지난주 비교 생략',e)

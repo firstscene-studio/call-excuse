@@ -1,4 +1,5 @@
-/* 노란 전화번호부: 누런 갱지, 검은 활자, 빨간 도장색 하나 */
+/* 노란 전화번호부: 누런 갱지, 검은 활자, 빨간 도장색 하나.
+   휴대폰(375px) 화면을 먼저 짜고, 좁은 휴대폰(340px 아래)과 넓은 화면(720px 위)은 맨 아래 @media에서 맞춘다 */
 :root{--paper:#f6d23c;--page:#fdf6dc;--ink:#1b1a17;--soft:#5d5644;--red:#c22a1c;--rule:#1b1a17}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Gothic A1',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
@@ -71,6 +72,27 @@ del.ai{text-decoration:line-through 3px var(--red)}
 #found li{margin:6px 0;font-size:18px}
 footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-height:1.65}
 @media(min-width:720px){main{padding:0 40px 60px}#ask,#got{margin:0 -40px;padding-left:40px;padding-right:40px}#note{margin:0 -40px}#note:not(:empty){padding:10px 40px}#who{font-size:26px}.say{font-size:27px}}
+/* 고른 동네의 AI 답을 따져 본 표: 전화번호부의 점선 줄 */
+#proof{margin-top:22px}
+#proof dl{margin:8px 0 0}
+#proof dl div{display:flex;align-items:baseline;gap:8px;padding:7px 0}
+#proof dl div::before{content:"";order:1;flex:1;min-width:14px;border-bottom:2px dotted var(--ink);transform:translateY(-4px)}
+#proof dt{font-weight:600}
+#proof dd{order:2;margin:0;font-weight:900;font-size:21px;white-space:nowrap}
+#proof .red{color:var(--red);font-size:18px}
+#proof p{margin:8px 0 0;font-size:15px}
+.loop{display:block;margin-bottom:6px;color:var(--red);font-size:16px;font-weight:800;line-height:1.45}
+/* 동네 한 칸씩 찍은 표 */
+#found h3{margin-top:28px;border:0;padding:0;font-size:21px}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:14px 0 8px!important;padding:0!important;list-style:none;font-weight:700}
+#found .key li{margin:0;font-size:14.5px}
+.key li::before{content:"";display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 2px var(--ink)}
+.key .old::before{background:var(--ink)}.key .new::before{background:var(--red);box-shadow:none}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:3px;margin:0 0 14px;padding:0;list-style:none}
+#found #grid li{margin:0;font-size:14px}
+#grid a{display:grid;place-items:center;height:44px;font-weight:700;letter-spacing:-.04em;text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 2px var(--ink)}
+#grid .old a{background:var(--ink);color:var(--paper)}
+#grid .new a{background:var(--red);color:#fff;box-shadow:none}
 /* 이번 주에 나온 이름, 다른 동네 */
 #names,#towns{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
 #names dl{margin:10px 0 0}
@@ -96,3 +118,7 @@ footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-he
 .parent #note{margin:0;padding:0}.parent #note:not(:empty){padding:14px}
 .parent footer{font-size:15px}
 .verdict a{white-space:nowrap}
+/* 좁은 휴대폰: 누를 단추를 위아래로 쌓는다 */
+@media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
+/* 아이폰 아래쪽 막대에 글이 가리지 않게 */
+@supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
