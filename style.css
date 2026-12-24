@@ -1,0 +1,124 @@
+/* 노란 전화번호부: 누런 갱지, 검은 활자, 빨간 도장색 하나.
+   휴대폰(375px) 화면을 먼저 짜고, 좁은 휴대폰(340px 아래)과 넓은 화면(720px 위)은 맨 아래 @media에서 맞춘다 */
+:root{--paper:#f6d23c;--page:#fdf6dc;--ink:#1b1a17;--soft:#5d5644;--red:#c22a1c;--rule:#1b1a17}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 'Gothic A1',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:600px;margin:0 auto;padding:0 18px 48px}
+a{color:inherit;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+header{padding:12px 0 14px}
+.spine{display:flex;justify-content:space-between;margin:0;padding-bottom:7px;border-bottom:2px solid var(--rule);font-size:13px;font-weight:600}
+h1{margin:16px 0 4px;font-size:clamp(50px,16.4vw,96px);line-height:.98;font-weight:900;letter-spacing:-.065em}
+.lead{margin:0;font-size:17px;font-weight:600}
+#who{padding:12px 0 16px;border-top:7px solid var(--rule);font-size:21px;line-height:1.95;font-weight:600}
+select{appearance:none;border:0;border-bottom:3px solid var(--red);border-radius:0;background:none;padding:2px 24px 0 2px;font-weight:900;cursor:pointer;max-width:215px;field-sizing:content;
+background-image:linear-gradient(45deg,transparent 50%,var(--red) 50%),linear-gradient(-45deg,transparent 50%,var(--red) 50%);background-size:7px 7px;background-position:right 11px center,right 4px center;background-repeat:no-repeat}
+select option{font-weight:400;background:var(--page)}
+/* 오늘 물어볼 한 가지 */
+#ask{margin:0 -18px;padding:16px 18px 14px;background:var(--page);border-top:2px solid var(--rule)}
+#got{margin:0 -18px;padding:14px 18px 6px;background:var(--page);border-top:1px solid var(--rule);border-bottom:2px solid var(--rule)}
+#got label{font-weight:800}
+#got .plain{margin:0;padding:10px 0}
+#ask .see{display:block;margin:0 0 6px;padding:8px 0;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 12px}
+.dial.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.more{font:700 18px/1.5 'Gowun Batang',serif;color:var(--ink)}
+.tag{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:14px;font-weight:800}
+.tag::after{content:"";order:1;flex:1;border-bottom:2px dotted var(--ink);transform:translateY(-4px)}
+.tag button{order:2;border:0;background:none;padding:8px 0;margin:-8px 0;color:var(--red);font-weight:800;cursor:pointer}
+.say{margin:0;font:700 23px/1.5 'Gowun Batang',serif;letter-spacing:-.02em}
+.then{margin:8px 0 0;padding-left:1.4em;text-indent:-1.4em;font:700 23px/1.4 'Gowun Batang',serif;letter-spacing:-.02em}
+.then::before{content:"└ ";color:var(--red);font-weight:800}
+details{margin-top:8px;font-size:14.5px;color:var(--soft)}
+summary{cursor:pointer;padding:4px 0}
+details p{margin:4px 0 0}
+.dial{display:block;padding:17px;background:var(--red);color:#fff;font-size:22px;font-weight:900;text-decoration:none;border-radius:4px;border:0;text-align:center;cursor:pointer}
+.two .dial{padding:16px 4px;font-size:20px}
+.plain{margin-top:8px;padding:11px;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#telform{padding:14px 0 0;text-align:left}
+form>div{display:flex;gap:8px;margin-top:6px}
+input{flex:1;min-width:0;padding:12px;border:2px solid var(--rule);border-radius:4px;background:var(--page)}
+form button{padding:0 18px;border:2px solid var(--rule);border-radius:4px;background:var(--ink);color:var(--paper);font-weight:800;cursor:pointer}
+h2{margin:0;font-size:23px;font-weight:900;letter-spacing:-.04em}
+.src{margin:8px 0 0;font-size:14px}
+#note{margin:0 -18px;padding:0 18px;background:var(--ink);color:var(--paper);font-size:15px;font-weight:600}
+#note:not(:empty){padding:10px 18px}
+#note button{padding:4px 8px;margin:0;color:inherit}
+/* 빨간 펜으로 고치는 쪽 */
+#book{margin-top:14px;padding-top:16px;border-top:7px solid var(--rule)}
+h3{margin:24px 0 0;padding-bottom:4px;font-size:17px;font-weight:900;border-bottom:2px solid var(--rule)}
+#left{margin:4px 0 6px;font-weight:600}
+.row{padding:13px 0;border-bottom:1px solid var(--rule)}
+.entry{display:flex;gap:12px;align-items:baseline;margin:0}
+.entry .k{flex:0 0 3.4em;font-weight:800;font-size:15px}
+.ai{font:700 20px/1.4 'Gowun Batang',serif}
+del.ai{text-decoration:line-through 3px var(--red)}
+.pen{color:var(--red);font:400 38px/1.1 'Nanum Pen Script',cursive}
+.verdict{margin:6px 0 0;font-size:15px;font-weight:600}
+.was{margin:2px 0 0 65px;font-size:15px}.was .ai{font-size:17px}
+.verdict{margin-left:65px}
+.acts{display:flex;gap:18px;margin:2px 0 0 65px}
+.acts a,.acts button{padding:9px 0;border:0;background:none;font-weight:800;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.acts button{font-weight:400}
+.empty .plain{margin:0;padding:8px 0}
+#give{text-align:center}
+.ink{width:100%;margin-top:18px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
+#found{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
+#found h2{font-size:31px;line-height:1.25}
+#found p{margin:6px 0 0}
+#found ul{margin:8px 0;padding-left:1.1em}
+#found li{margin:6px 0;font-size:18px}
+footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-height:1.65}
+@media(min-width:720px){main{padding:0 40px 60px}#ask,#got{margin:0 -40px;padding-left:40px;padding-right:40px}#note{margin:0 -40px}#note:not(:empty){padding:10px 40px}#who{font-size:26px}.say{font-size:27px}}
+/* 고른 동네의 AI 답을 따져 본 표: 전화번호부의 점선 줄 */
+#proof{margin-top:22px}
+#proof dl{margin:8px 0 0}
+#proof dl div{display:flex;align-items:baseline;gap:8px;padding:7px 0}
+#proof dl div::before{content:"";order:1;flex:1;min-width:14px;border-bottom:2px dotted var(--ink);transform:translateY(-4px)}
+#proof dt{font-weight:600}
+#proof dd{order:2;margin:0;font-weight:900;font-size:21px;white-space:nowrap}
+#proof .red{color:var(--red);font-size:18px}
+#proof p{margin:8px 0 0;font-size:15px}
+.loop{display:block;margin-bottom:6px;color:var(--red);font-size:16px;font-weight:800;line-height:1.45}
+/* 동네 한 칸씩 찍은 표 */
+#found h3{margin-top:28px;border:0;padding:0;font-size:21px}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:14px 0 8px!important;padding:0!important;list-style:none;font-weight:700}
+#found .key li{margin:0;font-size:14.5px}
+.key li::before{content:"";display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 2px var(--ink)}
+.key .old::before{background:var(--ink)}.key .new::before{background:var(--red);box-shadow:none}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:3px;margin:0 0 14px;padding:0;list-style:none}
+#found #grid li{margin:0;font-size:14px}
+#grid a{display:grid;place-items:center;height:44px;font-weight:700;letter-spacing:-.04em;text-decoration:none;white-space:nowrap;box-shadow:inset 0 0 0 2px var(--ink)}
+#grid .old a{background:var(--ink);color:var(--paper)}
+#grid .new a{background:var(--red);color:#fff;box-shadow:none}
+/* 이번 주에 나온 이름, 다른 동네 */
+#names,#towns{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
+#names dl{margin:10px 0 0}
+#names dt{margin-top:12px;font-weight:800}
+#names dd{margin:0}
+#towns p{margin:8px 0 0;line-height:2}
+#towns a{white-space:nowrap;margin-right:.55em}
+/* 부모님이 받는 화면: 글씨를 크게, 누를 것은 둘만 */
+.parent{font-size:20px}
+.parent .about{margin:26px 0 0;font-size:26px;font-weight:800}
+.parent .name{margin:6px 0 10px;font:700 clamp(42px,13vw,72px)/1.15 'Gowun Batang',serif;letter-spacing:-.04em;border-bottom:7px solid var(--rule);padding-bottom:14px}
+.parent .many{margin:0}
+.parent .ask{margin:26px 0 14px;font-size:clamp(44px,13.5vw,76px);line-height:1.12;border-bottom:7px solid var(--rule);padding-bottom:16px}
+.parent #fix{margin-top:24px}
+.parent .spine{padding-top:12px}
+.parent .old{margin:6px 0 0}.parent .old .ai{font-size:32px;text-decoration-thickness:5px}
+.parent .plain{padding-left:0}
+.parent h2{margin:26px 0 14px;font-size:29px;line-height:1.35}
+.parent .dial{width:100%;margin:0 0 12px;padding:22px 8px;font-size:27px}
+.parent #fix label{display:block;font-size:26px;font-weight:800}
+.parent #fix input{width:100%;margin:8px 0 12px;padding:16px;font-size:28px}
+.parent #mine{margin:4px 0 22px;font-size:clamp(60px,19vw,110px);line-height:1}
+.parent #note{margin:0;padding:0}.parent #note:not(:empty){padding:14px}
+.parent footer{font-size:15px}
+.verdict a{white-space:nowrap}
+/* 좁은 휴대폰: 누를 단추를 위아래로 쌓는다 */
+@media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
+/* 아이폰 아래쪽 막대에 글이 가리지 않게 */
+@supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}

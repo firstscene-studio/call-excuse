@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://firstscene-studio.github.io/call-excuse/sitemap.xml
