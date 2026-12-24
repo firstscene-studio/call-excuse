@@ -13,14 +13,20 @@ jobs:
     env: {GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}', PYTHONUTF8: '1'}
     steps:
       - uses: actions/checkout@v4
+      # 만들어진 화면은 site 가지에만 둔다. main에는 손으로 짠 코드만 있다
+      - uses: actions/checkout@v4
+        with: {ref: site, path: site}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      # 코드만 올릴 때는 저장소에 있는 자료를 쓴다. 매주 예약과 직접 실행 때만 새로 받는다
+      # 코드만 올릴 때는 site 가지에 있는 화면을 쓴다. 매주 예약과 직접 실행 때만 새로 받는다
       - if: env.GENRANK_API_KEY != '' && github.event_name != 'push'
         run: |
-          python build.py && python pages.py
+          python test_build.py
+          python build.py
+          python pages.py
+          cd site
           git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add site && (git diff --cached --quiet || (git commit -m '새 측정 주로 갱신' && git push))
+          git add -A && (git diff --cached --quiet || (git commit -m '새 측정 주로 갱신' && git push))
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}

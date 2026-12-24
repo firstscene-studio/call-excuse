@@ -72,13 +72,14 @@
 | `build.py`, `prev.py`, `api.py` | API 응답을 저장해 두고 이번 주와 지난주를 셈 |
 | `pages.py`, `template.html`, `ask.html` | 첫 화면과 동네별, 질문별 쪽 만들기 |
 | `.github/workflows/pages.yml` | 매주 월요일 새 측정 주를 받아 다시 만들어 올림 |
-| `site/` | 위 코드가 만들어 낸 결과. 손으로 고치지 않음 |
+| [`site` 가지](https://github.com/firstscene-studio/call-excuse/tree/site) | 위 코드가 만들어 낸 화면. 이 가지에는 손으로 짠 코드만 둠 |
 
 ## 실행
 
 Python 3.12, 추가 설치 없음. (공유 그림을 새로 만들 때만 Pillow와 윈도우 맑은 고딕)
 
 ```
+git worktree add site site      # 만들어진 화면이 담긴 가지를 site/ 폴더로 엽니다
 export GENRANK_API_KEY=...     # 저장소에 넣지 않습니다
 python test_build.py           # 출처 세기 확인 (키 없이 돕니다)
 python build.py                # API 응답을 받아 full.json 만들기
