@@ -29,7 +29,7 @@ def short(r):
 def line(r):
     z=r['t'].get(KNEE)
     if not z: return '<p class="say">엄마, 요즘 무릎은 좀 어떠셔?</p><p class="then">엄마는 무릎 아프면 어디로 가셔?</p>'
-    return f"<p class=\"say\">엄마, {h(short(r))} 정형외과를 AI한테 물어보니까 이름이 {many(len(z['a']))} 나오더라.</p><p class=\"then\">엄마는 무릎 아프면 어디로 가셔?</p>"
+    return f"<p class=\"say\">엄마, {h(short(r))} 정형외과를 AI한테 물어보니까 이름이 {many(len(z['a']))} 나오더라.</p><p class=\"then\">엄마는 무릎 아프면 어디로 가셔?</p><p class=\"src\">이름을 센 답: <a href=\"{GR}q/{z['s']}\">GenRank.com {h(short(r))} 정형외과</a>, {z['w']} 주</p>"
 def names(r):
     out=f"<section id=\"names\"><h2>이번 주 AI에게 물은 {h(full(r))}</h2><dl>"
     for k in LEAF:
@@ -54,7 +54,7 @@ def grid(R,root):
     X=[(r,r['t'][KNEE]['g']) for r in R if r['t'].get(KNEE,{}).get('g')]
     say=lambda g:'지난주에도 이번 주에도 댔음' if g[0] and g[1] else '이번 주에 새로 댔음' if g[1] else '이번 주에는 대지 않음'
     n=[sum(bool(g[0] and g[1]) for _,g in X),sum(bool(g[1] and not g[0]) for _,g in X),sum(not g[1] for _,g in X)]
-    return f"<ul class=\"key\"><li class=\"old\">지난주부터 {n[0]}곳</li><li class=\"new\">이번 주 새로 {n[1]}곳</li><li>대지 않음 {n[2]}곳</li></ul><ol id=\"grid\">"+''.join(f"<li class=\"{('old' if g[0] else 'new') if g[1] else ''}\"><a href=\"{root}t/{r['s']}/\" title=\"{h(full(r))}: {say(g)}\">{h(cell(r))}</a></li>" for r,g in X)+'</ol>'
+    return f"<ul class=\"key\"><li class=\"old\">지난주부터 {n[0]}곳</li><li class=\"new\">이번 주 새로 {n[1]}곳</li><li>대지 않음 {n[2]}곳</li></ul><ol id=\"grid\">"+''.join(f"<li class=\"{('old' if g[0] else 'new') if g[1] else ''}\"><a href=\"{root}t/{r['s']}/\" title=\"{h(full(r))}: {say(g)}\">{h(cell(r))}</a></li>" for r,g in X)+'</ol><details class="src"><summary>동네마다 GenRank.com에서 답 보기</summary><p>'+' '.join(f"<a href=\"{GR}q/{r['t'][KNEE]['s']}\">{h(cell(r))}</a>" for r,_ in X)+'</p></details>'
 def og(path,big,small,ai):
     f=os.path.join(S,path)
     if os.path.exists(f): return

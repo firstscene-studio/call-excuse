@@ -122,3 +122,4 @@ footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-he
 @media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
 /* 아이폰 아래쪽 막대에 글이 가리지 않게 */
 @supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
+#found details a{display:inline-block;padding:5px 0;margin-right:.55em}

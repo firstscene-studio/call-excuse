@@ -43,12 +43,22 @@
 
 ## 주소
 
-첫 화면 하나에 숨기지 않고 동네와 질문마다 주소가 따로 있습니다. 모두 [sitemap.xml](https://firstscene-studio.github.io/call-excuse/sitemap.xml)에 있습니다.
+첫 화면 하나에 숨기지 않고 동네와 질문마다 주소가 따로 있습니다. `pages.py`의 `main()`이 동네마다 `t/{동네}/index.html`을, `ask()`가 질문마다 `t/{동네}/{칸}/index.html`을 만들고 제목, 설명, 공유 그림을 쪽마다 따로 넣습니다. 모두 [sitemap.xml](https://firstscene-studio.github.io/call-excuse/sitemap.xml)에 있습니다.
 
 | 주소 | 쪽 수 | 보기 |
 |---|---|---|
 | `/t/{동네}/` | 75 | [목포](https://firstscene-studio.github.io/call-excuse/t/mokpo/) |
 | `/t/{동네}/{칸}/`, `/q/{칸}/` | 442 | [목포 무릎](https://firstscene-studio.github.io/call-excuse/t/mokpo/knee/) |
+
+## 출처 링크
+
+숫자가 나오는 자리마다 그 숫자를 센 GenRank.com 쪽으로 가는 링크와 측정 주를 붙였습니다.
+
+| 화면 | 가는 곳 |
+|---|---|
+| 물어볼 말, 동네 표, 수첩 | 그 동네와 분야의 질문 쪽. 보기: [목포 정형외과](https://www.genrank.com/ko-kr/q/services-health-orthopedics--mokpo) |
+| 72칸 표 | 동네마다 정형외과 질문 쪽 72개 |
+| 전체 숫자 | [정형외과 분야 쪽](https://www.genrank.com/ko-kr/c/services-health-orthopedics) |
 
 ## 데이터에서 찾은 것
 
