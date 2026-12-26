@@ -16,20 +16,23 @@ many=lambda n:f"{n}개{'나' if n>9 else ''}"
 DO={'전라남도':'전남','경상남도':'경남','경상북도':'경북','충청남도':'충남','충청북도':'충북'}
 def full(r): return r['n'] if not r['p'] else f"{DO.get(r['p']) or re.sub('(특별시|광역시|특별자치도|도)$','',r['p'])} {r['n']}"
 import hashlib,shutil
-for x in ('app.js','ask.js','status.js','style.css'): shutil.copyfile(os.path.join(D,'src',x),os.path.join(S,x)) # 원본은 src/, 올리는 것은 site/
-V=hashlib.md5(b''.join(open(os.path.join(S,f),'rb').read() for f in ('app.js','ask.js','status.js','style.css'))).hexdigest()[:6] # 고치면 휴대폰이 새 파일을 받게
+for x in ('app.js','ask.js','names.js','status.js','style.css'): shutil.copyfile(os.path.join(D,'src',x),os.path.join(S,x)) # 원본은 src/, 올리는 것은 site/
+V=hashlib.md5(b''.join(open(os.path.join(S,f),'rb').read() for f in ('app.js','ask.js','names.js','status.js','style.css'))).hexdigest()[:6] # 고치면 휴대폰이 새 파일을 받게
 def write(path,s):
-    if path.endswith('.html'): s=re.sub(r'((?:app|ask|status)\.js|style\.css)"',rf'\1?v={V}"',s)
+    if path.endswith('.html'): s=re.sub(r'((?:app|ask|names|status)\.js|style\.css)"',rf'\1?v={V}"',s)
     f=os.path.join(S,path);os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'w',encoding='utf-8').write(s)
 def short(r):
     n=r['n'];m={'성남시 분당구':'분당','안양시 동안구':'안양'}.get(n)
     if m: return m
     if n.endswith('구'): return re.sub('(특별시|광역시)$','',r['p'] or '')+' '+n
     return re.sub('(특별자치시|특별자치도|광역시|시)$','',n)
+def bars(A):
+    # src/names.js의 bars()와 같은 막대
+    return '<p class="bars">'+''.join(f'<i style="width:{min(len(n),12)*5}px;height:{3+c*2}px"></i>' for n,c in A)+'<b>엄마는?</b></p>'
 def line(r):
     z=r['t'].get(KNEE)
     if not z: return '<p class="say">엄마, 요즘 무릎은 좀 어떠셔?</p><p class="then">엄마는 무릎 아프면 어디로 가셔?</p>'
-    return f"<p class=\"say\">엄마, {h(short(r))} 정형외과를 AI한테 물어보니까 이름이 {many(len(z['a']))} 나오더라.</p><p class=\"then\">엄마는 무릎 아프면 어디로 가셔?</p><p class=\"src\">이름을 센 답: <a href=\"{GR}q/{z['s']}\">GenRank.com {h(short(r))} 정형외과</a>, {z['w']} 주</p>"
+    return f"<p class=\"say\">엄마, {h(short(r))} 정형외과를 AI한테 물어보니까 이름이 {many(len(z['a']))} 나오더라.</p>{bars(z['a'])}<p class=\"then\">엄마는 무릎 아프면 어디로 가셔?</p><p class=\"src\">막대 하나가 AI가 말한 이름 하나. 이름을 센 답: <a href=\"{GR}q/{z['s']}\">GenRank.com {h(short(r))} 정형외과</a>, {z['w']} 주</p>"
 def names(r):
     out=f"<section id=\"names\"><h2>이번 주 AI에게 물은 {h(full(r))}</h2><dl>"
     for k in LEAF:
