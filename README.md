@@ -21,11 +21,34 @@
 
 혼자 써 보려면 **엄마가 받는 화면 먼저 보기**를 누르세요. 이름을 적고 "내 수첩에 적기"를 누르면 끝까지 볼 수 있습니다.
 
-다시 여는 이유: 한 번에 한 칸만 묻기 때문에 다음 전화에 물을 것이 남습니다. 며칠 지나 열면 "엄마한테 물어본 지 13일 됐어요. 오늘은 눈을 물어보세요"가 먼저 보입니다. 병원 말고 미용실, 카페, 가수, 예능도 물을 수 있습니다.
+## 다시 여는 이유
+
+첫 화면 맨 위에 네 칸(무릎, 눈, 이, 침)이 있습니다. 채운 칸에는 부모님이 말한 이름이, 빈칸에는 "오늘", "다음 전화", "그다음", "마지막"이 적힙니다. 한 번에 한 칸만 묻기 때문에 다음 전화에 물을 것이 남습니다. 며칠 지나 열면 "엄마한테 물어본 지 13일 됐어요. 오늘은 눈을 물어보세요"가 먼저 보입니다. 네 칸을 다 채우면 미용실, 카페, 가수, 예능을 묻습니다. 물어볼 말 아래의 날씨 이야기는 날마다 바뀌고, AI 답은 매주 월요일에 바뀝니다.
+
+![13일 뒤에 다시 연 화면. 무릎 칸은 채워졌고 오늘은 눈 차례](docs/6-return.jpg)
 
 **병원은 권하지 않습니다.** AI가 말한 병원 이름은 화면에 띄우지 않고, 몇 개가 나왔는지만 말을 꺼내는 데 씁니다. 부모님이 적은 이름이 이번 주 AI 답에 있는지는 수첩에서 알려 줍니다.
 
 부모님이 적은 이름은 주소의 `#` 뒤에만 담겨 오갑니다. 브라우저는 이 부분을 서버로 보내지 않으므로 이 사이트에는 답이 남지 않습니다.
+
+## 함께 엮은 자료
+
+| 자료 | 화면에서 하는 일 |
+|---|---|
+| GenRank.com API | 동네와 칸마다 AI가 말한 이름 수로 물어볼 말을 만들고, 부모님이 적은 이름이 이번 주 AI 답에 있는지 찾음 |
+| 부모님 답장 | 수첩의 이름. 이 자료만 진짜 다니시는 곳을 압니다 |
+| Open-Meteo 날씨 | 부모님 동네의 사흘 날씨에서 눈, 비, 추위, 더위를 골라 안부 한마디를 만듦 |
+| Open-Meteo 먼지(CAMS) | PM10 81 이상이거나 PM2.5 36 이상이면 "마스크 써"로 바꿈 |
+| 네이버 지도 | 수첩에 적힌 이름과 동네로 지도와 전화번호를 찾음 |
+
+## 주소
+
+첫 화면 하나에 숨기지 않고 동네와 질문마다 주소가 따로 있습니다. 모두 [sitemap.xml](https://firstscene-studio.github.io/call-excuse/sitemap.xml)에 있습니다.
+
+| 주소 | 쪽 수 | 보기 |
+|---|---|---|
+| `/t/{동네}/` | 75 | [목포](https://firstscene-studio.github.io/call-excuse/t/mokpo/) |
+| `/t/{동네}/{칸}/`, `/q/{칸}/` | 442 | [목포 무릎](https://firstscene-studio.github.io/call-excuse/t/mokpo/knee/) |
 
 ## 데이터에서 찾은 것
 
@@ -62,6 +85,17 @@
 
 화면은 휴대폰 375px에서 먼저 짰습니다. 340px 아래에서는 단추를 위아래로 쌓고, 720px 위에서는 여백과 글씨를 키웁니다([`src/style.css`](src/style.css)). 공유 창이 없는 브라우저에서는 글을 복사하고 붙여 넣으라고 알립니다.
 
+```css
+/* template.html: 첫 화면의 네 칸 */
+#calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#calls button{min-height:58px}
+@media(max-width:340px){#calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:720px){#calls button{min-height:72px;font-size:21px}}
+/* src/style.css */
+@media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
+@supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
+```
+
 ## 코드 자리
 
 | 파일 | 하는 일 |
@@ -89,6 +123,16 @@ python -m http.server 8432 --directory site
 
 받은 응답은 `data/`에 저장해 다시 씁니다. 새 주의 자료를 받으려면 `data/`를 비웁니다.
 `.github/workflows/pages.yml`이 매주 월요일에 새로 만들어 올립니다. 키는 저장소 비밀값 `GENRANK_API_KEY`로만 읽고 화면에는 나가지 않습니다.
+
+```yaml
+# .github/workflows/pages.yml
+schedule: [{cron: '0 1 * * 1'}]      # 월요일 오전 10시(한국 시간)
+# ...
+run: |
+  python test_build.py               # 세는 법 확인
+  python build.py                    # 새 측정 주를 받아 다시 셈
+  python pages.py                    # 화면 다시 만들기
+```
 
 ## 쓰는 GenRank.com API (`/api/v2`)
 
