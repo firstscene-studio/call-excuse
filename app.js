@@ -78,6 +78,11 @@ function book(){
     const u=el('p','acts');if(url&&x.t!==WELL){const a=el('a','',act);a.href=url(x.t,town==='etc'?'':short(region()));a.target='_blank';a.rel='noopener';u.append(a)}
     const d=btn('',x.t===WELL?'다시 물어보기':'지우기',()=>{setFix(k);if(x.t===WELL){cur=k;draw();$('#ask').scrollIntoView({behavior:'smooth',block:'center'})}});d.setAttribute('aria-label',label+' '+d.textContent);u.append(d);row.append(u);box.append(row)}
 }
+// 첫 화면의 네 칸: 채운 이름, 오늘 물을 칸, 다음 전화에 물을 칸. 며칠 뒤 다시 열 이유가 된다
+function calls(){
+  const fx=fixes(),L=live().filter(body),rest=L.filter(k=>!fx[k]&&k!==cur),when=['다음 전화','그다음','마지막'];
+  $('#calls').replaceChildren(...L.map(k=>{const x=fx[k],li=el('li'),b=btn(x?'done':'',ROWS[k][1],()=>{cur=k;draw()});b.append(el('small','',x?x.t:k===cur?'오늘':when[rest.indexOf(k)]));if(k===cur)b.setAttribute('aria-current','step');li.append(b);return li}));
+}
 // 고친 쪽을 그림 한 장으로
 async function page(){
   await Promise.all([document.fonts.load("80px 'Nanum Pen Script'",'가'),document.fonts.load("900 90px 'Gothic A1'",'가'),document.fonts.load("700 40px 'Gowun Batang'",'가')]).catch(()=>{});
@@ -97,9 +102,10 @@ async function send(){
 }
 function weather(p,h,t){
   if(!sky)return {tag:'날씨',say:`${p}, ${t}은 오늘 날이 ${h?'어때요? 따뜻하게 입으셨어요?':'어때? 따뜻하게 입었어?'}`.replace(/(\S+)은 오늘/,(m,n)=>n+(bat(n)?'은':'는')+' 오늘'),then:h?'보일러는 잘 돌아가요?':'보일러는 잘 돌아가?'};
-  const {lo,hi,rain,snow,day}=sky,b=t+(bat(t)?'은':'는');
+  const {lo,hi,rain,snow,day,dust}=sky,b=t+(bat(t)?'은':'는');
   const f=snow>=1?[`${day} 눈이 온다${h?'던데요. 나가실 때 미끄러우니까 조심하세요.':'던데. 나갈 때 미끄러우니까 조심해.'}`,h?'신발은 안 미끄러운 거 있으세요?':'신발은 안 미끄러운 거 있어?']
    :rain>=3?[`${day} 비가 온다${h?'던데요. 나가실 일 있으세요?':'던데. 나갈 일 있어?'}`,h?'비 오면 무릎은 괜찮으세요?':'비 오면 무릎은 괜찮아?']
+   :dust?[`오늘 먼지가 많다${h?'던데요. 나가실 때 마스크 쓰세요.':'던데. 나갈 때 마스크 써.'}`,h?'목은 안 칼칼하세요?':'목은 안 칼칼하셔?']
    :lo<=-5?[`${day} 아침에 영하 ${-lo}도까지 떨어진${h?'대요. 보일러 아끼지 마세요.':'대. 보일러 아끼지 마.'}`,h?'수도는 안 얼었어요?':'수도는 안 얼었어?']
    :hi>=30?[`${day} ${hi}도까지 오른${h?'대요. 한낮에는 나가지 마세요.':'대. 한낮에는 나가지 마.'}`,h?'에어컨은 잘 나와요?':'에어컨은 잘 나와?']
    :hi<10?[`${day} 낮에도 ${hi<0?'영하 '+-hi:hi}도${h?'래요. 따뜻하게 입고 나가세요.':'래. 따뜻하게 입고 나가.'}`,h?'보일러는 잘 돌아가요?':'보일러는 잘 돌아가?']
@@ -121,8 +127,8 @@ function draw(){
   if(h)$('#gotlabel').textContent=`${p}이 뭐라고 하세요?`;
   A.textContent='';
   const open=L.filter(k=>!fx[k]),k=cur&&L.includes(cur)?cur:open[0];$('#got').hidden=!k;book();
-  if(!k){A.append(el('p','say','다 물어봤어요. 이제 수첩을 꺼내 쓰세요.'));cur=null;return}
-  proof(k);cur=k;const z=src(k),[sl,label,,,what]=ROWS[k],t=short(region()),e=what?null:z.top[0],[a,b]=what?SAY[k](p,h,t,z?z.a.length:0):SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
+  if(!k){A.append(el('p','say','다 물어봤어요. 이제 수첩을 꺼내 쓰세요.'));cur=null;calls();return}
+  proof(k);cur=k;calls();const z=src(k),[sl,label,,,what]=ROWS[k],t=short(region()),e=what?null:z.top[0],[a,b]=what?SAY[k](p,h,t,z?z.a.length:0):SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
   $('#same').textContent=what?h?'안 아프시대요':'안 아프대요':'AI가 맞대요';$('#real').placeholder=what?'병원 이름':`${p}${ga} 말한 이름`;
   const tag=el('p','tag');tag.append(el('span','',label));if(L.length>1)tag.append(btn('','다른 걸 물을래요',()=>{const P=open.length>1?open:L;cur=P[(P.indexOf(k)+1)%P.length];draw()}));
   const w=el('p','src');if(z){const one=z.a.filter(x=>x[1]===1).length,g=el('a','',`${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';
@@ -134,19 +140,21 @@ function draw(){
   const two=el('div','two');two.append(talk,call);
   const f=el('form');f.id='telform';f.hidden=true;f.innerHTML='<label for="tel">번호는 이 휴대폰에만 저장돼요</label><div><input id="tel" type="tel" autocomplete="off" inputmode="tel" placeholder="010-0000-0000"><button>저장</button></div>';
   f.onsubmit=ev=>{ev.preventDefault();const v=$('#tel').value.replace(/[^\d+]/g,'');if(v.length<8){$('#tel').focus();return}store.set('tel',{...store.get('tel',{}),[who]:v});draw()};
-  const wx=weather(p,h,t),d=el('details');d.append(el('summary','','전화가 길어지면 날씨 얘기'),el('p','more',wx.say+' '+wx.then));
+  const wx=weather(p,h,t),d=el('details');d.open=true;d.append(el('summary','',`${t} 날씨로 말 꺼내기`),el('p','more',wx.say+' '+wx.then));
   const pre=el('a','plain see',`${p}${ga} 받는 화면 먼저 보기`);pre.href=link+'~try';
   A.append(tag,el('p','say',say),el('p','then',b),two,f,pre,w,d);
-  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!(last&&day>0)?'“아픈 데 없다”로 끝나는 전화, 무릎부터 물어보세요.':`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${kfor(k)} 물어보세요.`;
+  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!L.some(k=>body(k)&&!fx[k])?`네 칸을 다 채웠어요. 오늘은 ${kfor(k)} 물어보세요.`:!(last&&day>0)?'“아픈 데 없다”로 끝나는 전화, 무릎부터 물어보세요.':`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${kfor(k)} 물어보세요.`;
   if(e&&e.x){const q=el('details');q.append(el('summary','','AI가 한 말'),el('p','',`${e.x.m}: “${e.x.t}”`));A.append(q)}
 }
 async function loadSky(){
   sky=null;const at=town,g=region().g;if(!g)return;
-  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g[0]}&longitude=${g[1]}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=Asia%2FSeoul&forecast_days=4`,{signal:AbortSignal.timeout(6000)})).json(),d=j.daily;
+  // 먼지는 따로 받는다. 실패해도 날씨는 그대로 쓴다. 기준은 환경부 '나쁨'(PM10 81, PM2.5 36 이상)
+  const air=fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${g[0]}&longitude=${g[1]}&current=pm10,pm2_5&timezone=Asia%2FSeoul`,{signal:AbortSignal.timeout(6000)}).then(r=>r.json()).then(j=>j.current.pm10>=81||j.current.pm2_5>=36).catch(()=>false);
+  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${g[0]}&longitude=${g[1]}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=Asia%2FSeoul&forecast_days=4`,{signal:AbortSignal.timeout(6000)})).json(),d=j.daily,dust=await air;
     if(at!==town)return;
-    // 사흘 안에서 가장 말 꺼내기 좋은 날: 눈 > 비 > 추위 > 내일
+    // 사흘 안에서 가장 말 꺼내기 좋은 날: 눈 > 비 > 먼지 > 추위 > 내일
     const v=[0,1,2].map(i=>({lo:Math.round(d.temperature_2m_min[i]),hi:Math.round(d.temperature_2m_max[i]),rain:d.precipitation_sum[i],snow:d.snowfall_sum[i],day:['오늘','내일','모레'][i]}));
-    sky=v.find(x=>x.snow>=1)||v.find(x=>x.rain>=3)||v.find(x=>x.lo<=-5)||v[1];const [p,,h]=WHO[who],m=$('.more'),x=weather(p,h,short(region()));if(m)m.textContent=x.say+' '+x.then}catch{const m=$('.more');if(m&&at===town)m.textContent+=' (날씨를 받지 못해 안부만 적었어요)'}
+    sky=v.find(x=>x.snow>=1)||v.find(x=>x.rain>=3)||(dust&&{...v[0],dust})||v.find(x=>x.lo<=-5)||v[1];const [p,,h]=WHO[who],m=$('.more'),x=weather(p,h,short(region()));if(m)m.textContent=x.say+' '+x.then}catch{const m=$('.more');if(m&&at===town)m.textContent+=' (날씨를 받지 못해 안부만 적었어요)'}
 }
 // 카카오톡 안 브라우저는 저장소가 따로라 수첩이 둘로 갈린다. 늘 쓰는 브라우저로 넘긴다
 if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
