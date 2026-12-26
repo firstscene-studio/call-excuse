@@ -123,3 +123,11 @@ footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-he
 /* 아이폰 아래쪽 막대에 글이 가리지 않게 */
 @supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
 #found details a{display:inline-block;padding:5px 0;margin-right:.55em}
+.bars{display:flex;flex-wrap:wrap;align-items:center;gap:5px 5px;margin:12px 0}
+.bars i{background:var(--ink);border-radius:1px}
+.bars .hit{background:var(--red);outline:2px solid var(--red);outline-offset:2px}
+.bars b{padding:3px 12px 4px;border:2px dashed var(--red);border-radius:4px;color:var(--red);font-weight:800}
+.bars b.pen{border-style:solid;font-weight:400;font-size:32px;line-height:1.1}
+#beat{margin:6px 0;font-size:21px;font-weight:800;line-height:1.4}
+.parent #beat{font-size:20px}
+.parent #beat a{display:block;margin-top:4px;font-size:15px;font-weight:400}

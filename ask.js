@@ -9,7 +9,17 @@ function show(){
   $('#q').hidden=!!mine;$('#done').hidden=!mine;$('#note').textContent='';if(!mine)return;
   $('.old').hidden=ok||!ai;$('#mine').textContent=mine;$('#put').href=back();$('#put').hidden=!tryit;$('#reply').hidden=$('#plain').hidden=!!tryit;$('#plain').textContent=`대화방에 “${mine}” 이렇게만 답하셔도 됩니다.`;
 }
-const say=t=>{mine=t;show();$(tryit?'#put':'#reply').focus()};
+// 적은 이름을 이번 주 AI 답과 견주어 그 자리에서 보여 준다. 이름은 휴대폰 안에서만 견준다
+const KEY={knee:'services-health-orthopedics',eye:'services-health-ophthalmology',teeth:'services-health-dental',clinic:'services-health-oriental'}[k];
+const list=KEY&&at&&at!=='etc'?fetch(`${root}d/${at}.json`).then(r=>r.json()).then(d=>d[KEY]).catch(()=>null):Promise.resolve(null);
+async function beat(){
+  const box=$("#beat"),name=mine;box.hidden=true;$("#mine").hidden=false;const z=await list;if(!z||!name||name==='안 아파'||name!==mine)return;
+  const i=Names.find(z.a,name),p=document.createElement('p'),g=document.createElement('a');
+  p.textContent=i<0?`AI ${z.of}곳이 말한 이름 ${z.a.length}개에는 없습니다. AI가 말하지 못한 곳이에요. `:`AI ${z.of}곳 중 ${z.a[i][1]}곳도 말한 이름이에요. `;
+  g.href='https://www.genrank.com/ko-kr/q/'+z.s;g.textContent=`${z.w} 주 GenRank.com`;p.append(g);
+  box.replaceChildren(Names.bars(z.a,name),p);box.hidden=false;$("#mine").hidden=true;
+}
+const say=t=>{mine=t;show();beat();$(tryit?'#put':'#reply').focus()};
 if($('#fine'))$('#fine').onclick=()=>say('안 아파');
 if($('#yes'))$('#yes').onclick=()=>{ok=true;say(ai)};
 if($('#no'))$('#no').onclick=()=>{$('#fix').hidden=false;$('#no').hidden=$('#yes').hidden=true;$('#real').focus()};

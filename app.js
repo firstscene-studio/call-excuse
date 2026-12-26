@@ -37,14 +37,13 @@ const src=k=>T[k]||D.nat[k];
 const live=()=>Object.keys(ROWS).filter(k=>body(k)||src(k)&&src(k).top[0]);
 const home=()=>new URL(root,location.href).href,here_=()=>town==='etc'?'':'t/'+town+'/';
 // 부모님이 말한 이름을 이번 주 AI 답 전체에서 찾는다
-const norm=x=>{const a=x.toLowerCase().replace(/[^가-힣0-9a-z]/g,''),b=a.replace(/카페|커피|cafe|coffee|정형외과|한방병원|한의원|안과|치과|의원|병원/g,'');return b.length>1?b:a};
-function known(k,name){const n=norm(name);if(!src(k)||n.length<2||/^(정형외과|한의원|안과|치과|의원|병원)$/.test(n))return 0;let best=0;for(const [a,c] of src(k).a){const m=norm(a);if(m===n)return c;if(!best&&n.length>2&&m.length>2&&(m.includes(n)||n.includes(m)))best=c}return best}
+function known(k,name){const z=src(k),i=z?Names.find(z.a,name):-1;return i<0?0:z.a[i][1]}
 function verdict(k,x){
   const [p,ke]=WHO[who];
   if(x.t===WELL)return `${new Date(x.at).getMonth()+1}월 ${new Date(x.at).getDate()}일에 들은 말이에요.`;
   if(!src(k))return `${p}${ke} 들은 이름이에요.`;
   const of=src(k).of,c=known(k,x.t);
-  if(body(k))return c?`AI ${of}곳 중 ${c}곳도 말한 이름이에요.`:'이번 주 AI 답에는 없는 이름이에요.';
+  if(body(k))return c?`AI ${of}곳 중 ${c}곳도 말한 이름이에요.`:`이번 주 AI ${of}곳이 말한 ${src(k).a.length}개 가운데 없는 이름이에요.`;
   if(x.ok)return c?`${p}도 AI도 같은 이름을 말했어요. 이번 주 AI ${of}곳 중 ${c}곳.`:'지난번에는 AI도 말했는데 이번 주 AI 답에는 없어요.';
   if(c)return x.c===0?`이번 주에는 AI ${c}곳도 이 이름을 말했어요. 전에는 ${p}${ke}만 들은 이름이에요.`:`AI ${of}곳 중 ${c}곳도 이번 주에 말한 이름이에요.`;
   return `이번 주 AI 답 ${of}개를 다 찾아도 없어요. ${p}${ke}만 들은 이름이에요.`}
@@ -67,12 +66,13 @@ function book(){
   const box=$('#rows'),fx=fixes(),L=live(),B=L.filter(body),n=B.filter(k=>fx[k]).length,[p]=WHO[who];box.textContent='';
   $('#booktitle').textContent=p+' 병원 수첩';
   $('#left').textContent=n===0?'전화할 때마다 한 칸씩 채우고, 급할 때 형제와 같이 봅니다.':n<B.length?`${B.length}칸 중 ${n}칸을 채웠어요. 다음 전화에는 ${kfor(B.find(k=>!fx[k]))} 물어보세요.`:`${B.length}칸을 다 채웠어요. 형제에게 보내 두면 급할 때 누구든 찾을 수 있어요.`;
+  const only=B.filter(k=>fx[k]&&fx[k].t!==WELL&&src(k)&&!known(k,fx[k].t)).length;$('#beat').hidden=!only;$('#beat').textContent=`AI 여섯 곳이 말하지 못한 병원 ${only}곳을 ${p}${WHO[who][3]} 알려 ${WHO[who][2]?'주셨어요':'줬어요'}.`;
   $('#give').hidden=!L.some(k=>fx[k]);
   for(const k of L){const [,label,act,url,what]=ROWS[k],z=src(k),x=fx[k],row=el('div','row'+(x?x.ok?' ok':' fixed':' empty')),ln=el('p','entry');
     if(!what&&body(L[L.indexOf(k)-1]||k))box.append(el('h3','','병원 말고 다른 얘기'));
     ln.append(el('span','k',label));row.append(ln);
     if(!x){ln.append(btn('plain','물어보기',()=>{cur=k;draw();$('#ask').scrollIntoView({behavior:'smooth',block:'center'})}));box.append(row);continue}
-    ln.append(el('span','pen',x.t));
+    if(what&&z&&x.t!==WELL)row.append(Names.bars(z.a,x.t));else ln.append(el('span','pen',x.t));
     if(!what&&!x.ok){const w=el('p','was','AI는 ');w.append(el('del','ai',z.top[0].n));row.append(w)}
     const v=el('p','verdict',verdict(k,x)+' ');if(z&&x.t!==WELL){const g=el('a','',`${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';v.append(g)}row.append(v);
     const u=el('p','acts');if(url&&x.t!==WELL){const a=el('a','',act);a.href=url(x.t,town==='etc'?'':short(region()));a.target='_blank';a.rel='noopener';u.append(a)}
@@ -133,7 +133,7 @@ function draw(){
   const tag=el('p','tag');tag.append(el('span','',label));if(L.length>1)tag.append(btn('','다른 걸 물을래요',()=>{const P=open.length>1?open:L;cur=P[(P.indexOf(k)+1)%P.length];draw()}));
   const w=el('p','src');if(z){const one=z.a.filter(x=>x[1]===1).length,g=el('a','',`${z.w} 주 GenRank.com`);g.href=GR+z.s;g.target='_blank';g.rel='noopener';
     if(z.g&&z.g[1]){const l=el('a','loop',`네이버 AI가 ${t} 정형외과를 말하며 댄 출처에, AI들의 답을 센 순위표가 있었어요.`);l.href='#found';w.append(l,' ')}
-    w.append(what?`이름 ${z.a.length}개 중 ${one}개는 AI 한 곳만 말했어요. 병원을 권하는 게 아니라 말을 꺼내는 데만 써요. `:`AI ${z.of}곳 중 ${e.c}곳이 말한 이름이에요. `,g)}
+    w.append(what?`막대 하나가 AI가 말한 이름 하나예요. ${z.a.length}개 중 ${one}개는 AI 한 곳만 말했어요. 병원을 권하는 게 아니라 말을 꺼내는 데만 써요. `:`AI ${z.of}곳 중 ${e.c}곳이 말한 이름이에요. `,g)}
   const link=`${home()}${T[k]?here_()+sl:'q/'+sl}/#${who}.${town}`;
   const talk=btn('dial','카톡으로 묻기',async()=>{if(await out(`${say} ${b}\n${h?'여기 누르시면 바로 답하실 수 있어요.':'여기 누르면 바로 답할 수 있어.'}\n${link}`)&&!$('#note').textContent)tell('답장에 있는 링크를 누르면 수첩에 저절로 적혀요.')});
   const tel=store.get('tel',{})[who],call=el('a','dial line','전화로 묻기');call.href=tel?'tel:'+tel:'#tel';call.onclick=ev=>{if(!tel){ev.preventDefault();$('#telform').hidden=false;$('#tel').focus()}};
@@ -142,8 +142,9 @@ function draw(){
   f.onsubmit=ev=>{ev.preventDefault();const v=$('#tel').value.replace(/[^\d+]/g,'');if(v.length<8){$('#tel').focus();return}store.set('tel',{...store.get('tel',{}),[who]:v});draw()};
   const wx=weather(p,h,t),d=el('details');d.open=true;d.append(el('summary','',`${t} 날씨로 말 꺼내기`),el('p','more',wx.say+' '+wx.then));
   const pre=el('a','plain see',`${p}${ga} 받는 화면 먼저 보기`);pre.href=link+'~try';
-  A.append(tag,el('p','say',say),el('p','then',b),two,f,pre,w,d);
-  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!L.some(k=>body(k)&&!fx[k])?`네 칸을 다 채웠어요. 오늘은 ${kfor(k)} 물어보세요.`:!(last&&day>0)?'“아픈 데 없다”로 끝나는 전화, 무릎부터 물어보세요.':`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${kfor(k)} 물어보세요.`;
+  const bars=what&&z?[Names.bars(z.a,'',`${p}${bat(p)?'은':'는'}?`)]:[];if(bars[0])bars[0].title=`막대 하나가 AI가 말한 이름 하나`;
+  A.append(tag,el('p','say',say),...bars,el('p','then',b),two,f,pre,w,d);
+  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!L.some(k=>body(k)&&!fx[k])?`네 칸을 다 채웠어요. 오늘은 ${kfor(k)} 물어보세요.`:!(last&&day>0)?'AI 여섯 곳도 모르는 엄마 병원, 무릎부터 물어보세요.'.replace('엄마',p):`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${kfor(k)} 물어보세요.`;
   if(e&&e.x){const q=el('details');q.append(el('summary','','AI가 한 말'),el('p','',`${e.x.m}: “${e.x.t}”`));A.append(q)}
 }
 async function loadSky(){
