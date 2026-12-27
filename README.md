@@ -9,6 +9,50 @@
 
 휴대폰 375×812 화면입니다. "시장앞정형외과"는 보기로 지은 이름입니다.
 
+## 실행 방법
+
+Python 3.12와 git만 있으면 됩니다. 추가로 설치할 것은 없습니다.
+
+```bash
+# 1. 받기. site 가지에는 만들어진 화면이 들어 있어 site/ 폴더로 엽니다
+git clone https://github.com/firstscene-studio/call-excuse.git
+cd call-excuse
+git worktree add site site
+
+# 2. 키 없이 바로 보기: http://localhost:8432
+python -m http.server 8432 --directory site
+
+# 3. API로 새로 만들기 (GenRank.com에서 받은 키가 있어야 합니다)
+export PYTHONUTF8=1
+export GENRANK_API_KEY=...     # 저장소에 넣지 않습니다. 윈도우 PowerShell은 $env:GENRANK_API_KEY="..."
+python test_build.py           # 출처 세기 확인 (키 없이 돕니다)
+python build.py                # 아래 API를 불러 full.json 만들기
+python pages.py                # 첫 화면, 동네 75쪽, 질문 442쪽을 site/에 만들기
+```
+
+## 쓴 GenRank.com API 경로
+
+기본 주소는 `https://www.genrank.com/api/v2`이고 네 경로를 씁니다. 부르는 코드는 [`api.py`](api.py)의 `get()` 하나입니다.
+
+| 경로 | 부르는 파일 | 쓰는 곳 |
+|---|---|---|
+| `GET /regions` | `build.py`, `prev.py` | 측정이 공개된 동네와 분야 고르기 |
+| `GET /questions/results?slugs=&region_id=` | `build.py`, `prev.py` | AI별 답 원문, 이름, 출처(`citations`). 몇 곳이 말했는지 세어 물어볼 말과 막대를 만듦 |
+| `GET /questions/{slug}/results?region_id=&week=` | `prev.py` | 지난주 정형외과 답과 견주어 바뀐 이름 세기 |
+| `GET /categories/{key}/questions` | `build.py` | 가수와 예능 질문 찾기 |
+
+**저장과 갱신.** 받은 응답은 `data/`에 저장해 다시 씁니다. `data/`는 저장소에 없으므로, 매주 월요일 [`pages.yml`](.github/workflows/pages.yml)이 돌 때는 빈 폴더에서 시작해 새 측정 주를 처음부터 받습니다. 내 컴퓨터에서 새 주를 받으려면 `data/`를 비웁니다. 키는 저장소 비밀값 `GENRANK_API_KEY`로만 읽고 화면에는 나가지 않습니다.
+
+```yaml
+# .github/workflows/pages.yml
+schedule: [{cron: '0 1 * * 1'}]      # 월요일 오전 10시(한국 시간)
+# ...
+run: |
+  python test_build.py               # 세는 법 확인
+  python build.py                    # 새 측정 주를 받아 다시 셈
+  python pages.py                    # 화면 다시 만들기
+```
+
 ## 누가, 언제 여나
 
 부모님과 따로 사는 40~50대가 엽니다. 부모님은 70대 이상입니다. 아픈 데가 있냐고 물으면 늘 "없다, 괜찮다"로 끝나고, 막상 급한 일이 생기면 어느 병원에 다니시는지 자식이 모릅니다.
@@ -128,41 +172,6 @@
 | `pages.py`, `template.html`, `ask.html` | 첫 화면과 동네별, 질문별 쪽 만들기 |
 | `.github/workflows/pages.yml` | 매주 월요일 새 측정 주를 받아 다시 만들어 올림 |
 | [`site` 가지](https://github.com/firstscene-studio/call-excuse/tree/site) | 위 코드가 만들어 낸 화면. 이 가지에는 손으로 짠 코드만 둠 |
-
-## 실행
-
-Python 3.12, 추가 설치 없음. (공유 그림을 새로 만들 때만 Pillow와 윈도우 맑은 고딕)
-
-```
-git worktree add site site      # 만들어진 화면이 담긴 가지를 site/ 폴더로 엽니다
-export GENRANK_API_KEY=...     # 저장소에 넣지 않습니다
-python test_build.py           # 출처 세기 확인 (키 없이 돕니다)
-python build.py                # API 응답을 받아 full.json 만들기
-python pages.py                # 첫 화면, 동네 75쪽, 부모님께 보내는 질문 442쪽 만들기
-python -m http.server 8432 --directory site
-```
-
-받은 응답은 `data/`에 저장해 다시 씁니다. 새 주의 자료를 받으려면 `data/`를 비웁니다.
-`.github/workflows/pages.yml`이 매주 월요일에 새로 만들어 올립니다. 키는 저장소 비밀값 `GENRANK_API_KEY`로만 읽고 화면에는 나가지 않습니다.
-
-```yaml
-# .github/workflows/pages.yml
-schedule: [{cron: '0 1 * * 1'}]      # 월요일 오전 10시(한국 시간)
-# ...
-run: |
-  python test_build.py               # 세는 법 확인
-  python build.py                    # 새 측정 주를 받아 다시 셈
-  python pages.py                    # 화면 다시 만들기
-```
-
-## 쓰는 GenRank.com API (`/api/v2`)
-
-| 경로 | 쓰는 곳 |
-|---|---|
-| `/regions` | 측정이 공개된 동네와 분야 고르기 |
-| `/questions/{slug}/results?week=` | 지난주 정형외과 답과 견주어 바뀐 이름 세기 |
-| `/categories/{key}/questions` | 가수와 예능 질문 찾기 |
-| `/questions/results` | AI별 답 원문과 이름. 몇 곳이 말했는지 세고, 근거 문장을 뽑고, 답마다 댄 출처(`citations`)를 엽니다 |
 
 ## 알아 둘 점
 
