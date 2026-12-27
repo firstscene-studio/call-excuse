@@ -65,9 +65,9 @@ del.ai{text-decoration:line-through 3px var(--red)}
 .empty .plain{margin:0;padding:8px 0}
 #give{text-align:center}
 .ink{width:100%;margin-top:18px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
-#found{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
-#found h2{font-size:31px;line-height:1.25}
-#found p{margin:6px 0 0}
+#found,#stairs{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
+#found h2,#stairs h2{font-size:31px;line-height:1.25}
+#found p,#stairs p{margin:6px 0 0}
 #found ul{margin:8px 0;padding-left:1.1em}
 #found li{margin:6px 0;font-size:18px}
 footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-height:1.65}

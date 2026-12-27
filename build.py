@@ -53,11 +53,16 @@ def loop(q):
         if a['model_id']==NAVER and a['status']=='ok':
             return int(any(re.search(r'(^|\.)genrank\.com$',c.get('domain') or '') for c in a.get('citations') or [])),int(bool(re.search(r'genrank\.com[^\n]{0,12}순위',a['response_text'],re.I)))
     return None,0
+def stairs(qs):
+    # 병원을 묻는 답 가운데 [모두, 2층 이상이라고 적은 답, 엘리베이터나 계단을 말한 답]. "엘리트안과" 같은 이름은 세지 않는다
+    T=[a['response_text'] for q in qs for a in q['responses'] if a['status']=='ok'];n=lambda r:sum(bool(re.search(r,t)) for t in T)
+    return [len(T),n(r'(?<!\d)([2-9]|[1-9]\d)\s?(?:[~,·\-]\s?\d+\s?)?층'),n(r'엘리베이|엘레베이|엘베|승강기|계단|(?i:elevator)')]
 def found(out,now):
     # 정형외과 답에서 찾은 사실. 이름은 GenRank.com이 같은 곳으로 묶은 기준으로 센다.
     k=prev.K;L=[r for r in out if k in now[r['s']]];C={r['s']:names(now[r['s']][k]) for r in L}
     n=sum(map(len,C.values()));one=sum(c==1 for x in C.values() for c in x.values())
     f={'towns':len(L),'names':n,'one':one,'all':[r['n'] for r in L if max(C[r['s']].values())==r['t'][k]['of']]}
+    f['stairs']=stairs(q for s in now.values() for k,q in s.items() if k in BODY)
     try:
         Q=prev.main();P={s:names(q) for s,q in Q.items()};best=lambda x:{s for s,c in x.items() if c==max(x.values())}
         T=[r['s'] for r in L if P.get(r['s'])]

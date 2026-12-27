@@ -79,15 +79,20 @@ def main():
     moved=f"<li>지난주에 제일 많이 나온 정형외과가 이번 주에 바뀐 동네는 <b>{f['prev']}곳 중 {f['moved']}곳</b>입니다.</li>" if f.get('prev') else ''
     lost=f"같은 AI가 지난주에 말한 정형외과의 {round(100-100*f['again']/f['said'])}%를 이번 주에는 말하지 않았습니다" if f.get('said') else 'AI는 엄마가 다니는 병원을 모릅니다'
     how=f"{f['towns']}개 동네의 정형외과를 일주일 뒤 같은 AI에게 다시 물었습니다. 지난주에 말한 이름 {f['said']:,}번 가운데 {f['again']:,}번만 다시 나왔습니다." if f.get('said') else f"AI 여섯 곳에 {f['towns']}개 동네 정형외과를 물었습니다."
-    lp=f.get('loop')
+    lp=f.get('loop');st=f.get('stairs')
+    def climb():
+        # AI가 빠뜨린 것: 층은 적으면서 엘리베이터와 계단은 말하지 않는다
+        if not st or not st[1] or st[2]*20>st[1]: return ''
+        a,b,c=st;none='한 번도 없었습니다' if not c else f'{c}번뿐이었습니다'
+        return f"<section id=\"stairs\"><h2>AI는 “4층”이라고 적고 엘리베이터가 있는지는 말하지 않습니다</h2><p>이번 주 AI 여섯 곳이 정형외과, 안과, 치과, 한의원을 묻는 말에 {a:,}번 답했습니다. 2층 이상이라고 적은 답이 {b}번인데, <b>엘리베이터나 계단 이야기는 {none}.</b></p><p>무릎 아픈 엄마한테는 그게 먼저입니다. 전화 끊기 전에 하나만 더 물어보세요.</p><p class=\"say\">“엄마, 거기 엘리베이터는 있어?”</p><p class=\"src\"><a href=\"{GR}c/services-health-orthopedics\">GenRank.com</a> 답 원문에서 셈, {J['week']} 주 측정.</p></section>"
     def found(root):
         # 이 서비스가 찾은 사실. 숫자는 build.py의 found()가 매주 다시 센다
         src=f"<a href=\"{GR}c/services-health-orthopedics\">GenRank.com 정형외과 분야</a>, {J['week']} 주 측정."
         rest=f"<h3>같은 AI도 일주일 뒤엔 딴 병원을 말합니다</h3><p>{how}</p><ul><li>나온 이름 {f['names']:,}개 중 <b>{pc}%는 AI 한 곳만</b> 말했습니다.</li><li>여섯 곳이 다 같은 이름을 말한 동네는 <b>{f['towns']}곳 중 {len(f['all'])}곳</b>입니다.</li>{moved}</ul>"
         end=f"<p>엄마가 다니는 병원은 엄마만 압니다. 그래서 엄마께 물어봅니다.</p><p class=\"src\">{src} 이름은 GenRank.com이 같은 곳으로 묶은 기준이며, 병원을 권하거나 견주는 숫자가 아닙니다.</p></section>"
-        if not lp or not lp[2]: return f"<section id=\"found\"><h2>{lost}</h2>{rest}{end}"
+        if not lp or not lp[2]: return climb()+f"<section id=\"found\"><h2>{lost}</h2>{rest}{end}"
         n,a,b,c=lp;grew=f"일주일 만에 {n}곳 중 {a}곳에서 <b>{b}곳</b>으로 늘었습니다." if b>a else f"{n}곳 중 지난주 {a}곳, 이번 주 <b>{b}곳</b>입니다."
-        return f"<section id=\"found\"><h2>AI가 AI한테 듣고 병원을 말합니다</h2><p>네이버 검색 맨 위에 나오는 AI 브리핑에 정형외과를 묻고, 무엇을 보고 답했는지 출처를 열어 봤습니다. <b>AI들의 답을 세어 만든 순위표</b>를 출처로 댄 동네가 {grew}</p>{grid(R,root)}<p>그중 {c}곳에서는 답에도 “GenRank.com 순위”라고 적고 병원을 소개했습니다. 그 순위는 진료가 아니라 AI가 말한 횟수입니다.</p>{rest}{end}"
+        return climb()+f"<section id=\"found\"><h2>AI가 AI한테 듣고 병원을 말합니다</h2><p>네이버 검색 맨 위에 나오는 AI 브리핑에 정형외과를 묻고, 무엇을 보고 답했는지 출처를 열어 봤습니다. <b>AI들의 답을 세어 만든 순위표</b>를 출처로 댄 동네가 {grew}</p>{grid(R,root)}<p>그중 {c}곳에서는 답에도 “GenRank.com 순위”라고 적고 병원을 소개했습니다. 그 순위는 진료가 아니라 AI가 말한 횟수입니다.</p>{rest}{end}"
     y,a,b=J['week'].split('-');week=f'{y}년 {int(a)}월 {int(b)}일 주'
     def page(path,**v):
         s=re.sub(r'\{\{(\w+)\}\}',lambda m:v[m[1]],T);write(path,s)
