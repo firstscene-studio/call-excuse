@@ -20,19 +20,26 @@ for x in ('app.js','ask.js','names.js','status.js','style.css'): shutil.copyfile
 V=hashlib.md5(b''.join(open(os.path.join(S,f),'rb').read() for f in ('app.js','ask.js','names.js','status.js','style.css'))).hexdigest()[:6] # 고치면 휴대폰이 새 파일을 받게
 def write(path,s):
     if path.endswith('.html'): s=re.sub(r'((?:app|ask|names|status)\.js|style\.css)"',rf'\1?v={V}"',s)
-    f=os.path.join(S,path);os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'w',encoding='utf-8').write(s)
+    f=os.path.join(S,path);os.makedirs(os.path.dirname(f),exist_ok=True);open(f,'w',encoding='utf-8',newline='\n').write(s)
 def short(r):
     n=r['n'];m={'성남시 분당구':'분당','안양시 동안구':'안양'}.get(n)
     if m: return m
     if n.endswith('구'): return re.sub('(특별시|광역시)$','',r['p'] or '')+' '+n
     return re.sub('(특별자치시|특별자치도|광역시|시)$','',n)
-def bars(A):
+SAMPLE='시장앞정형외과' # 보기로 지은 이름. app.js도 같은 이름을 쓴다
+def bars(A,pen=''):
     # src/names.js의 bars()와 같은 막대
-    return '<p class="bars">'+''.join(f'<i style="width:{min(len(n),12)*5}px;height:{3+c*2}px"></i>' for n,c in A)+'<b>엄마는?</b></p>'
+    return '<p class="bars">'+''.join(f'<i style="width:{min(len(n),12)*5}px;height:{3+c*2}px"></i>' for n,c in A)+(f'<b class="pen">{pen}</b></p>' if pen else '<b>엄마는?</b></p>')
 def line(r):
     z=r['t'].get(KNEE)
     if not z: return '<p class="say">엄마, 요즘 무릎은 좀 어떠셔?</p><p class="then">엄마는 무릎 아프면 어디로 가셔?</p>'
     return f"<p class=\"say\">엄마, {h(short(r))} 정형외과를 AI한테 물어보니까 이름이 {many(len(z['a']))} 나오더라.</p>{bars(z['a'])}<p class=\"then\">엄마는 무릎 아프면 어디로 가셔?</p><p class=\"src\">막대 하나가 AI가 말한 이름 하나. 이름을 센 답: <a href=\"{GR}q/{z['s']}\">GenRank.com {h(short(r))} 정형외과</a>, {z['w']} 주</p>"
+def sample(r):
+    # 부모님이 답한 뒤의 수첩 한 칸을 이번 주 자료로 미리 보여 준다. 수첩에 하나라도 적으면 app.js가 숨긴다
+    z=r['t'].get(KNEE)
+    if not z: return '<div id="sample" hidden><div id="samplebars"></div><p id="samplesay"></p></div>'
+    assert not any('시장앞' in n.replace(' ','') for n,_ in z['a']),'보기 이름이 진짜 답에 있다'
+    return f"<div id=\"sample\"><p class=\"tag\"><span>엄마가 답하면 이렇게 적혀요</span></p><div id=\"samplebars\">{bars(z['a'],SAMPLE)}</div><p id=\"samplesay\">AI {z['of']}곳이 말한 이름 {len(z['a'])}개에 없는 병원을 엄마가 알려 줬어요.</p><p class=\"src\">병원 이름은 보기로 지었고, 막대는 {z['w']} 주 <a href=\"{GR}q/{z['s']}\">GenRank.com {h(short(r))} 정형외과</a> 답입니다.</p></div>"
 def names(r):
     out=f"<section id=\"names\"><h2>이번 주 AI에게 물은 {h(full(r))}</h2><dl>"
     for k in LEAF:
@@ -104,10 +111,10 @@ def main():
     og('og/ask.png','어디로 가세요?','이름만 적어서 답장하시면 됩니다','가입도 설치도 없어요')
     pic=lambda s:URL+('og/'+s if os.path.exists(os.path.join(S,'og',s)) else 'og/home.png')
     m=next(r for r in R if r['s']=='mokpo')
-    page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 병원 수첩',desc='따로 사는 부모님이 어느 병원에 다니시는지, 무릎부터 하나씩 카톡이나 전화로 물어보고 수첩에 모읍니다. 급할 때 형제가 같이 봅니다.',url=URL,img=URL+'og/home.png',root='./',town='',week=week,first=line(m),proof=proof(m),names=found('./'),towns=towns('./'))
+    page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 병원 수첩',desc='따로 사는 부모님이 어느 병원에 다니시는지, 무릎부터 하나씩 카톡이나 전화로 물어보고 수첩에 모읍니다. 급할 때 형제가 같이 봅니다.',url=URL,img=URL+'og/home.png',root='./',town='',week=week,first=line(m),sample=sample(m),proof=proof(m),names=found('./'),towns=towns('./'))
     for r in R:
         n=full(r);og(f"og/{r['s']}.png",'전화할 핑계',f'{n} 엄마는 무릎 아프면 어디로 가셔?','엄마 병원 수첩을 채워 보세요')
-        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 병원 수첩 | 전화할 핑계',desc=h(f'{n} 사시는 부모님이 다니시는 정형외과, 안과, 치과, 한의원을 하나씩 물어서 적어 두고, 급할 때 형제와 같이 보세요.'),url=f"{URL}t/{r['s']}/",img=pic(r['s']+'.png'),root='../../',town=r['s'],week=week,first=line(r),proof=proof(r),names=found('../../')+names(r),towns=towns('../../'))
+        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 병원 수첩 | 전화할 핑계',desc=h(f'{n} 사시는 부모님이 다니시는 정형외과, 안과, 치과, 한의원을 하나씩 물어서 적어 두고, 급할 때 형제와 같이 보세요.'),url=f"{URL}t/{r['s']}/",img=pic(r['s']+'.png'),root='../../',town=r['s'],week=week,first=line(r),sample=sample(r),proof=proof(r),names=found('../../')+names(r),towns=towns('../../'))
     A=open(os.path.join(D,'ask.html'),encoding='utf-8').read();Q=[]
     FIX='<label for="real">{l}</label><input id="real" maxlength="24" autocomplete="off"><button class="dial{c}">다 적었어요</button></form>'
     def ask(path,k,z,root,town='',t='',back=''):
