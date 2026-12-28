@@ -68,6 +68,10 @@ function book(){
   $('#left').textContent=n===0?'전화할 때마다 한 칸씩 채우고, 급할 때 형제와 같이 봅니다.':n<B.length?`${B.length}칸 중 ${n}칸을 채웠어요. 다음 전화에는 ${kfor(B.find(k=>!fx[k]))} 물어보세요.`:`${B.length}칸을 다 채웠어요. 형제에게 보내 두면 급할 때 누구든 찾을 수 있어요.`;
   const only=B.filter(k=>fx[k]&&fx[k].t!==WELL&&src(k)&&!known(k,fx[k].t)).length;$('#beat').hidden=!only;$('#beat').textContent=`AI 여섯 곳이 말하지 못한 병원 ${only}곳을 ${p}${WHO[who][3]} 알려 ${WHO[who][2]?'주셨어요':'줬어요'}.`;
   $('#give').hidden=!L.some(k=>fx[k]);
+  // 수첩이 비었을 때만 보기 한 칸을 보여 준다(pages.py의 sample()과 같은 말)
+  const z0=src(B[0]);$('#sample').hidden=!z0||L.some(k=>fx[k]);
+  if(z0&&!$('#sample').hidden){$('#samplebars').replaceChildren(Names.bars(z0.a,'시장앞정형외과'));$('#samplesay').textContent=`AI ${z0.of}곳이 말한 이름 ${z0.a.length}개에 없는 병원을 ${p}${WHO[who][3]} 알려 ${WHO[who][2]?'주셨어요':'줬어요'}.`;$('#sample .tag span').textContent=`${p}${WHO[who][3]} 답하면 이렇게 적혀요`;
+    const g=$('#sample .src a');if(g){g.href=GR+z0.s;g.textContent=`GenRank.com ${short(region())} 정형외과`}}
   for(const k of L){const [,label,act,url,what]=ROWS[k],z=src(k),x=fx[k],row=el('div','row'+(x?x.ok?' ok':' fixed':' empty')),ln=el('p','entry');
     if(!what&&body(L[L.indexOf(k)-1]||k))box.append(el('h3','','병원 말고 다른 얘기'));
     ln.append(el('span','k',label));row.append(ln);
