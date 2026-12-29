@@ -70,7 +70,9 @@ function book(){
   $('#give').hidden=!L.some(k=>fx[k]);
   // 수첩이 비었을 때만 보기 한 칸을 보여 준다(pages.py의 sample()과 같은 말)
   const z0=src(B[0]);$('#sample').hidden=!z0||L.some(k=>fx[k]);
-  if(z0&&!$('#sample').hidden){$('#samplebars').replaceChildren(Names.bars(z0.a,'시장앞정형외과'));$('#samplesay').textContent=`AI ${z0.of}곳이 말한 이름 ${z0.a.length}개에 없는 병원을 ${p}${WHO[who][3]} 알려 ${WHO[who][2]?'주셨어요':'줬어요'}.`;$('#sample .tag span').textContent=`${p}${WHO[who][3]} 답하면 이렇게 적혀요`;
+  if(z0&&!$('#sample').hidden){const [n0,c0]=z0.a[0],bx=Names.bars(z0.a,n0),t=short(region());bx.lastChild.className='';bx.lastChild.textContent=`${z0.of}곳 중 ${c0}곳`;
+    $('#samplebars').replaceChildren(bx);$('#sample .tag span').textContent=`${p}${WHO[who][3]} 말한 이름이 AI 답에 있으면`;
+    $('#samplesay').textContent=`그 막대가 빨갛게 켜져요. 켜진 것은 이번 주 ${t}에서 제일 많이 나온 이름이고, AI ${z0.of}곳 중 ${c0}곳이 말했어요. ${p} 병원이 ${z0.a.length}개에 없으면 AI가 말하지 못한 곳이라고 적어 둡니다.`;
     const g=$('#sample .src a');if(g){g.href=GR+z0.s;g.textContent=`GenRank.com ${short(region())} 정형외과`}}
   for(const k of L){const [,label,act,url,what]=ROWS[k],z=src(k),x=fx[k],row=el('div','row'+(x?x.ok?' ok':' fixed':' empty')),ln=el('p','entry');
     if(!what&&body(L[L.indexOf(k)-1]||k))box.append(el('h3','','병원 말고 다른 얘기'));

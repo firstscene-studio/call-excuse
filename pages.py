@@ -26,20 +26,19 @@ def short(r):
     if m: return m
     if n.endswith('구'): return re.sub('(특별시|광역시)$','',r['p'] or '')+' '+n
     return re.sub('(특별자치시|특별자치도|광역시|시)$','',n)
-SAMPLE='시장앞정형외과' # 보기로 지은 이름. app.js도 같은 이름을 쓴다
-def bars(A,pen=''):
-    # src/names.js의 bars()와 같은 막대
-    return '<p class="bars">'+''.join(f'<i style="width:{min(len(n),12)*5}px;height:{3+c*2}px"></i>' for n,c in A)+(f'<b class="pen">{pen}</b></p>' if pen else '<b>엄마는?</b></p>')
+def bars(A,end='엄마는?',lit=False):
+    # src/names.js의 bars()와 같은 막대. lit이면 첫 막대(제일 많이 나온 이름)를 켠다
+    return '<p class="bars">'+''.join(f'<i{" class=hit" if lit and k==0 else ""} style="width:{min(len(n),12)*5}px;height:{3+c*2}px"></i>' for k,(n,c) in enumerate(A))+f'<b>{end}</b></p>'
 def line(r):
     z=r['t'].get(KNEE)
     if not z: return '<p class="say">엄마, 요즘 무릎은 좀 어떠셔?</p><p class="then">엄마는 무릎 아프면 어디로 가셔?</p>'
     return f"<p class=\"say\">엄마, {h(short(r))} 정형외과를 AI한테 물어보니까 이름이 {many(len(z['a']))} 나오더라.</p>{bars(z['a'])}<p class=\"then\">엄마는 무릎 아프면 어디로 가셔?</p><p class=\"src\">막대 하나가 AI가 말한 이름 하나. 이름을 센 답: <a href=\"{GR}q/{z['s']}\">GenRank.com {h(short(r))} 정형외과</a>, {z['w']} 주</p>"
 def sample(r):
-    # 부모님이 답한 뒤의 수첩 한 칸을 이번 주 자료로 미리 보여 준다. 수첩에 하나라도 적으면 app.js가 숨긴다
+    # 부모님이 말한 이름을 견준 결과를 이번 주 자료로 미리 보여 준다. 병원 이름은 적지 않는다. 수첩에 하나라도 적으면 app.js가 숨긴다
     z=r['t'].get(KNEE)
     if not z: return '<div id="sample" hidden><div id="samplebars"></div><p id="samplesay"></p></div>'
-    assert not any('시장앞' in n.replace(' ','') for n,_ in z['a']),'보기 이름이 진짜 답에 있다'
-    return f"<div id=\"sample\"><p class=\"tag\"><span>엄마가 답하면 이렇게 적혀요</span></p><div id=\"samplebars\">{bars(z['a'],SAMPLE)}</div><p id=\"samplesay\">AI {z['of']}곳이 말한 이름 {len(z['a'])}개에 없는 병원을 엄마가 알려 줬어요.</p><p class=\"src\">병원 이름은 보기로 지었고, 막대는 {z['w']} 주 <a href=\"{GR}q/{z['s']}\">GenRank.com {h(short(r))} 정형외과</a> 답입니다.</p></div>"
+    n,c=z['a'][0]
+    return f"<div id=\"sample\"><p class=\"tag\"><span>엄마가 말한 이름이 AI 답에 있으면</span></p><div id=\"samplebars\">{bars(z['a'],f"{z['of']}곳 중 {c}곳",True)}</div><p id=\"samplesay\">그 막대가 빨갛게 켜져요. 켜진 것은 이번 주 {h(short(r))}에서 제일 많이 나온 이름이고, AI {z['of']}곳 중 {c}곳이 말했어요. 엄마 병원이 {len(z['a'])}개에 없으면 AI가 말하지 못한 곳이라고 적어 둡니다.</p><p class=\"src\">{z['w']} 주 <a href=\"{GR}q/{z['s']}\">GenRank.com {h(short(r))} 정형외과</a> 답에서 셌습니다.</p></div>"
 def names(r):
     out=f"<section id=\"names\"><h2>이번 주 AI에게 물은 {h(full(r))}</h2><dl>"
     for k in LEAF:

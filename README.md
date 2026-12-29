@@ -53,6 +53,25 @@ run: |
   python pages.py                    # 화면 다시 만들기
 ```
 
+## 화면
+
+옛 전화번호부에서 가져왔습니다. 누런 종이 `#f6d23c`, 속지 `#fdf6dc`, 활자 `#1b1a17`, 빨간 펜 `#c22a1c` 네 색만 씁니다. 제목은 Gothic A1 900, 묻는 말은 고운바탕 23px, 부모님이 말한 이름만 나눔손글씨 펜입니다. 부모님 화면은 본문 20px, 단추 글씨 27px에 높이 80px 안팎이고 적을 칸은 하나뿐입니다.
+
+배경 그라데이션, 이모지 아이콘, 그림자, 카드 격자는 쓰지 않습니다. 굵은 줄과 점선으로만 나눕니다. 읽는 순서는 이번에 물을 칸 → 물어볼 말 → 답 적기 → 그 동네의 AI 답 → 수첩입니다.
+
+화면은 휴대폰 375px에서 먼저 짰습니다. 340px 아래에서는 단추를 위아래로 쌓고, 720px 위에서는 여백과 글씨를 키웁니다([`src/style.css`](src/style.css)). 공유 창이 없는 브라우저에서는 글을 복사하고 붙여 넣으라고 알립니다.
+
+```css
+/* template.html: 첫 화면의 네 칸 */
+#calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#calls button{min-height:58px}
+@media(max-width:340px){#calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:720px){#calls button{min-height:72px;font-size:21px}}
+/* src/style.css */
+@media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
+@supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
+```
+
 ## 누가, 언제 여나
 
 부모님과 따로 사는 40~50대가 엽니다. 부모님은 70대 이상입니다. 아픈 데가 있냐고 물으면 늘 "없다, 괜찮다"로 끝나고, 막상 급한 일이 생기면 어느 병원에 다니시는지 자식이 모릅니다.
@@ -71,7 +90,7 @@ run: |
 
 - 물어볼 말 아래에 막대가 늘어섭니다. 막대 하나가 이번 주 AI 여섯 곳이 말한 이름 하나이고, 여러 AI가 말할수록 굵습니다. 병원 이름은 적지 않습니다. 끝의 빨간 빈칸이 "엄마는?"입니다.
 - 부모님이 이름을 적는 순간, 부모님 화면에서 바로 견줍니다. 답에 없으면 "AI 6곳이 말한 이름 21개에는 없습니다. AI가 말하지 못한 곳이에요", 있으면 그 막대가 빨갛게 켜지고 "AI 6곳 중 4곳도 말한 이름이에요"가 나옵니다.
-- 첫 화면의 빈 수첩에는 부모님이 답한 뒤의 모습이 이번 주 자료로 미리 나옵니다. 첫 HTML에 들어 있고, 한 칸이라도 적으면 사라집니다(`pages.py`의 `sample()`). 병원 이름만 보기로 지은 것입니다.
+- 첫 화면의 빈 수첩에는 견준 결과가 이번 주 자료로 미리 나옵니다. 목포에서 제일 많이 나온 이름의 막대가 켜지고 "AI 6곳 중 5곳이 말했어요"라고 적힙니다. 첫 HTML에 들어 있고, 한 칸이라도 적으면 사라집니다(`pages.py`의 `sample()`). 지어낸 이름은 화면에 없습니다.
 - 자식의 수첩에는 "AI 여섯 곳이 말하지 못한 병원 1곳을 엄마가 알려 줬어요"가 쌓입니다.
 
 견주는 코드는 [`src/names.js`](src/names.js) 하나를 두 화면이 같이 씁니다. 적은 이름은 휴대폰 안에서만 견주고 서버로 보내지 않습니다. AI가 말하지 못했다고 나쁜 병원이 아니고, 말했다고 좋은 병원도 아닙니다.
@@ -136,11 +155,9 @@ run: |
 
 이름은 GenRank.com이 같은 곳으로 묶은 기준으로 셌습니다. `python build.py`의 `found()`가 매주 다시 세고 첫 화면과 동네 화면의 숫자를 바꿉니다.
 
-## 화면
+## 늦거나 비거나 끊겼을 때
 
-옛 전화번호부에서 가져왔습니다. 누런 종이 `#f6d23c`, 속지 `#fdf6dc`, 활자 `#1b1a17`, 빨간 펜 `#c22a1c` 네 색만 씁니다. 제목은 Gothic A1 900, 묻는 말은 고운바탕 23px, 부모님이 말한 이름만 나눔손글씨 펜입니다. 부모님 화면은 본문 20px, 단추 글씨 27px에 높이 80px 안팎이고 적을 칸은 하나뿐입니다.
-
-늦거나 비거나 끊겼을 때는 [`src/status.js`](src/status.js)가 화면에 알립니다.
+[`src/status.js`](src/status.js)가 화면에 알립니다.
 
 | 상황 | 화면에 나오는 말 |
 |---|---|
@@ -149,19 +166,6 @@ run: |
 | 끊기고 받아 둔 자료도 없음 | "물어볼 말을 불러오지 못했어요" + 다시 불러오기 |
 | 재지 않는 지역, 이번 주 답이 없는 분야 | AI가 말한 이름 없이 물어볼 말만 적었다고 알림 |
 | 날씨만 실패 | 안부 문장을 남기고 날씨를 받지 못했다고 적음 |
-
-화면은 휴대폰 375px에서 먼저 짰습니다. 340px 아래에서는 단추를 위아래로 쌓고, 720px 위에서는 여백과 글씨를 키웁니다([`src/style.css`](src/style.css)). 공유 창이 없는 브라우저에서는 글을 복사하고 붙여 넣으라고 알립니다.
-
-```css
-/* template.html: 첫 화면의 네 칸 */
-#calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-#calls button{min-height:58px}
-@media(max-width:340px){#calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:720px){#calls button{min-height:72px;font-size:21px}}
-/* src/style.css */
-@media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
-@supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
-```
 
 ## 코드 자리
 
