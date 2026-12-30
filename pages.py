@@ -55,6 +55,22 @@ def proof(r):
     if z.get('v'): L.append(('이번 주에 빠진 지난주 이름',f"{z['v'][1]}개",''))
     if z.get('g'): L.append(('네이버 AI가 댄 출처','AI 답을 센 순위표' if z['g'][1] else '순위표 없음',' class="red"' if z['g'][1] else ''))
     return f"<section id=\"proof\"><h2 id=\"prooftitle\">AI가 말한 {h(short(r))} 정형외과</h2><dl id=\"prooflist\">"+''.join(f'<div><dt>{a}</dt><dd{x}>{b}</dd></div>' for a,b,x in L)+f"</dl><p>엄마가 다니시는 데는 AI가 모릅니다. <a id=\"prooflink\" href=\"{GR}q/{z['s']}\">{z['w']} 주 GenRank.com에서 답 보기</a></p></section>"
+def strips(r,nat):
+    # 냉장고 종이 아래의 떼어 가는 쪽지. 부모님이 자식에게 걸 때 할 말이다. src/app.js의 strips()와 같은 말
+    c=r['t'].get('places-cafes');k=r['t'].get(KNEE);e=lambda z:h(z['top'][0]['n'])
+    L=[f'AI가 꼽은 카페 ‘{e(c)}’. 갈래?'] if c and c['top'] else []
+    L+=['밥은 먹었니?',f"AI가 꼽은 가수 ‘{e(nat['trot'])}’. 너는?",'반찬 해 놨다. 가져가라.']
+    if k: L.append(f"AI가 정형외과를 {many(len(k['a']))} 대더라.")
+    return L+['텔레비전이 안 나온다.',f"AI가 꼽은 예능 ‘{e(nat['variety'])}’. 봤니?",'그냥 했다.']
+def fridge(r,nat,week):
+    # 부모님 댁 냉장고에 붙이는 A4 한 장. 빈칸은 뽑아서 펜으로 적는다
+    rows=''.join(f'<div><dt>{v[1]}</dt><dd class="pen"></dd><dd>전화</dd></div>' for v in BODY.values())
+    return ('<section id="fridge"><h2 id="fridgetitle">엄마 냉장고에 붙이는 종이</h2><p>위에는 다니시는 병원, 아래에는 떼어 가는 쪽지. 심심하실 때 하나 떼서 거시면 됩니다. 무슨 말을 할지 적혀 있으니까요.</p>'
+     f'<div id="sheet"><p class="top"><b>엄마 병원</b><span>급하면 <strong>119</strong></span></p><dl id="sheetrows">{rows}</dl><p class="addr">119에 말할 주소</p><p class="tear">하나 떼서 전화하세요</p><ol id="strips">'
+     +''.join(f'<li><span{f" style=font-size:{62/len(x):.2f}cqw" if len(x)>21 else ""}>{x}</span><i>전화</i></li>' for x in strips(r,nat))
+     +f'</ol><p class="cred">‘ ’ 속 이름과 개수는 AI 여섯 곳의 답에서 셈. 출처: GenRank.com {week}</p></div>'
+     '<form id="minef"><label for="minetel">쪽지에 넣을 내 전화번호. 이 휴대폰에만 저장돼요</label><div><input id="minetel" type="tel" inputmode="tel" autocomplete="off" placeholder="비워 두면 펜으로 적는 줄"><button>넣기</button></div></form>'
+     '<button id="print" class="dial ink" type="button">종이로 뽑기</button></section>')
 def cell(r):
     # 72칸 표에 넣을 짧은 이름: 강남, 해운대, 목포. 서구·중구는 시 이름을 붙인다
     return r['n'][:-1] if r['n'].endswith('구') and len(r['n'])>2 and ' ' not in r['n'] else short(r)
@@ -110,10 +126,10 @@ def main():
     og('og/ask.png','어디로 가세요?','이름만 적어서 답장하시면 됩니다','가입도 설치도 없어요')
     pic=lambda s:URL+('og/'+s if os.path.exists(os.path.join(S,'og',s)) else 'og/home.png')
     m=next(r for r in R if r['s']=='mokpo')
-    page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 병원 수첩',desc='따로 사는 부모님이 어느 병원에 다니시는지, 무릎부터 하나씩 카톡이나 전화로 물어보고 수첩에 모읍니다. 급할 때 형제가 같이 봅니다.',url=URL,img=URL+'og/home.png',root='./',town='',week=week,first=line(m),sample=sample(m),proof=proof(m),names=found('./'),towns=towns('./'))
+    page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 병원 수첩',desc='따로 사는 부모님이 어느 병원에 다니시는지, 무릎부터 하나씩 카톡이나 전화로 물어보고 수첩에 모읍니다. 급할 때 형제가 같이 봅니다.',url=URL,img=URL+'og/home.png',root='./',town='',week=week,first=line(m),sample=sample(m),proof=proof(m),fridge=fridge(m,J['nat'],week),names=found('./'),towns=towns('./'))
     for r in R:
         n=full(r);og(f"og/{r['s']}.png",'전화할 핑계',f'{n} 엄마는 무릎 아프면 어디로 가셔?','엄마 병원 수첩을 채워 보세요')
-        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 병원 수첩 | 전화할 핑계',desc=h(f'{n} 사시는 부모님이 다니시는 정형외과, 안과, 치과, 한의원을 하나씩 물어서 적어 두고, 급할 때 형제와 같이 보세요.'),url=f"{URL}t/{r['s']}/",img=pic(r['s']+'.png'),root='../../',town=r['s'],week=week,first=line(r),sample=sample(r),proof=proof(r),names=found('../../')+names(r),towns=towns('../../'))
+        page(f"t/{r['s']}/index.html",title=f'{n} 사시는 부모님 병원 수첩 | 전화할 핑계',desc=h(f'{n} 사시는 부모님이 다니시는 정형외과, 안과, 치과, 한의원을 하나씩 물어서 적어 두고, 급할 때 형제와 같이 보세요.'),url=f"{URL}t/{r['s']}/",img=pic(r['s']+'.png'),root='../../',town=r['s'],week=week,first=line(r),sample=sample(r),proof=proof(r),fridge=fridge(r,J['nat'],week),names=found('../../')+names(r),towns=towns('../../'))
     A=open(os.path.join(D,'ask.html'),encoding='utf-8').read();Q=[]
     FIX='<label for="real">{l}</label><input id="real" maxlength="24" autocomplete="off"><button class="dial{c}">다 적었어요</button></form>'
     def ask(path,k,z,root,town='',t='',back=''):

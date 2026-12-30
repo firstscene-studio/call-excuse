@@ -134,3 +134,37 @@ footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-he
 #sample{margin:12px 0;padding:12px 14px;border:2px dashed var(--rule)}
 #samplesay{margin:6px 0 0;font-weight:700}
 #sample[hidden]{display:none}
+/* 냉장고에 붙이는 A4 한 장. 크기를 종이 폭(cqw)으로 잡아 휴대폰 미리보기와 인쇄가 같은 모양이다 */
+#fridge{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule);container-type:inline-size}
+#fridge h2{font-size:31px;line-height:1.25}
+#fridge>p{margin:6px 0 14px}
+#fridge .ink{margin-top:10px}
+#minef{margin-top:16px}#minef label{font-weight:600;font-size:15px}
+#sheet{display:flex;flex-direction:column;width:100cqw;height:141.4cqw;padding:5cqw 5cqw 0;background:#fff;border:2px solid var(--ink);line-height:1.2}
+#sheet p,#sheet dl,#sheet dd,#sheet ol{margin:0;padding:0}
+#sheet .top{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:2cqw;border-bottom:1.4cqw solid var(--ink);font-size:4.4cqw;font-weight:700}
+#sheet .top b{white-space:nowrap;font-size:13.6cqw;font-weight:900;letter-spacing:-.06em;line-height:1}
+#sheet .top span{white-space:nowrap}
+#sheet .top strong{color:var(--red);font-size:9cqw;font-weight:900;line-height:1}
+#sheetrows{flex:1;display:flex;flex-direction:column}
+#sheetrows div{flex:1;display:grid;grid-template-columns:15cqw 1fr 30cqw;align-items:center;border-bottom:.3cqw solid var(--ink)}
+#sheetrows dt{white-space:nowrap;font-size:6.4cqw;font-weight:900}
+#sheetrows .pen{font-size:9.4cqw;line-height:1}
+#sheetrows dd:last-child{align-self:end;padding-bottom:1.4cqw;color:var(--soft);font-size:3cqw}
+#sheet .addr{height:13cqw;padding-top:1.6cqw;font-size:3cqw;color:var(--soft)}
+#sheet .tear{padding:1.6cqw 0;font-size:5.4cqw;font-weight:900;letter-spacing:-.03em}
+#strips{display:flex;height:47cqw;margin:0 -5cqw!important;border-top:.4cqw dashed var(--ink);list-style:none}
+#strips li{flex:1;min-width:0;display:flex;flex-direction:row-reverse;justify-content:center;gap:.6cqw;padding:2cqw 0;border-left:.4cqw dashed var(--ink);writing-mode:horizontal-tb}
+#strips li:first-child{border-left:0}
+#strips span,#strips i{writing-mode:vertical-rl}
+#strips span{font:700 3.2cqw/1.2 'Gowun Batang',serif}
+#strips i{color:var(--soft);font-size:2.4cqw;font-style:normal;padding-right:.4cqw}
+#strips li:not(.num) i{border-left:.2cqw solid var(--soft)}
+#strips .num i{color:var(--red);font-size:3cqw;font-weight:900}
+#sheet .cred{order:9;margin:0 -5cqw;padding:.8cqw 3cqw!important;border-top:.2cqw solid var(--ink);font-size:2cqw;white-space:nowrap}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}main{max-width:none;margin:0;padding:0}
+  main>*:not(#fridge),#fridge>*:not(#sheet){display:none!important}
+  #fridge{margin:0;padding:0;border:0;width:210mm}#sheet{border:0;height:296mm;break-inside:avoid}
+}

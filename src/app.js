@@ -89,6 +89,17 @@ function calls(){
   const fx=fixes(),L=live().filter(body),rest=L.filter(k=>!fx[k]&&k!==cur),when=['다음 전화','그다음','마지막'];
   $('#calls').replaceChildren(...L.map(k=>{const x=fx[k],li=el('li'),b=btn(x?'done':'',ROWS[k][1],()=>{cur=k;draw()});b.append(el('small','',x?x.t:k===cur?'오늘':when[rest.indexOf(k)]));if(k===cur)b.setAttribute('aria-current','step');li.append(b);return li}));
 }
+// 냉장고 종이: 위는 다니시는 병원, 아래는 부모님이 떼어서 자식에게 거는 쪽지. pages.py의 fridge()와 같은 모양
+function strips(){
+  const c=src('places-cafes'),k=T['services-health-orthopedics'],n=x=>x.top[0].n;
+  return [c&&c.top[0]&&`AI가 꼽은 카페 ‘${n(c)}’. 갈래?`,'밥은 먹었니?',`AI가 꼽은 가수 ‘${n(D.nat.trot)}’. 너는?`,'반찬 해 놨다. 가져가라.',k&&`AI가 정형외과를 ${cnt(k.a.length)} 대더라.`,'텔레비전이 안 나온다.',`AI가 꼽은 예능 ‘${n(D.nat.variety)}’. 봤니?`,'그냥 했다.'].filter(Boolean);
+}
+function fridge(){
+  const fx=fixes(),p=WHO[who][0],me=store.get('mine','');
+  $('#fridgetitle').textContent=p+' 냉장고에 붙이는 종이';$('#sheet .top b').textContent=p+' 병원';
+  $('#sheetrows').replaceChildren(...Object.keys(ROWS).filter(body).map(k=>{const d=el('div'),x=fx[k];d.append(el('dt','',ROWS[k][1]),Object.assign(el('dd','pen',x&&x.t!==WELL?x.t:''),{style:x&&x.t.length>9?`font-size:${85/x.t.length}cqw`:''}),el('dd','','전화'));return d}));
+  $('#strips').replaceChildren(...strips().map(s=>{const l=el('li');l.append(Object.assign(el('span','',s),{style:s.length>21?`font-size:${62/s.length}cqw`:''}),el('i','',me||'전화'));if(me)l.className='num';return l}));
+}
 // 고친 쪽을 그림 한 장으로
 async function page(){
   await Promise.all([document.fonts.load("80px 'Nanum Pen Script'",'가'),document.fonts.load("900 90px 'Gothic A1'",'가'),document.fonts.load("700 40px 'Gowun Batang'",'가')]).catch(()=>{});
@@ -131,7 +142,7 @@ function proof(k){
 function draw(){
   const A=$('#ask'),L=live(),fx=fixes(),[p,ke,h,ga]=WHO[who];$('#ga').textContent=ga;$('#real').placeholder=`${p}${ga} 말한 이름`;$('#gotlabel').textContent=`${p}${ga} 뭐래요?`;
   if(h)$('#gotlabel').textContent=`${p}이 뭐라고 하세요?`;
-  A.textContent='';
+  A.textContent='';fridge();
   const open=L.filter(k=>!fx[k]),k=cur&&L.includes(cur)?cur:open[0];$('#got').hidden=!k;book();
   if(!k){A.append(el('p','say','다 물어봤어요. 이제 수첩을 꺼내 쓰세요.'));cur=null;calls();return}
   proof(k);cur=k;calls();const z=src(k),[sl,label,,,what]=ROWS[k],t=short(region()),e=what?null:z.top[0],[a,b]=what?SAY[k](p,h,t,z?z.a.length:0):SAY[k](p,h,t,e.n,NUM[e.c],NUM[z.of]),say=josa(a);
@@ -181,7 +192,8 @@ if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExt
   $('#fix').onsubmit=e=>{e.preventDefault();const t=$('#real').value.replace(/~/g,' ').trim();if(!t){$('#real').focus();return}$('#real').value='';setFix(cur,{t});$('#book').scrollIntoView({behavior:'smooth'})};
   $('#same').onclick=()=>{setFix(cur,body(cur)?{t:WELL}:{ok:1,t:src(cur).top[0].n});$('#book').scrollIntoView({behavior:'smooth'})};
   $('#share').onclick=()=>{const fx=fixes(),L=live().filter(k=>fx[k]);out(`${WHO[who][0]} 병원 수첩\n${L.map(k=>ROWS[k][1]+': '+fx[k].t).join('\n')}\n급할 때 여기서 찾아.\n${home()}${here_()}#a=${who}${town==='etc'?'.etc':''}~${L.map(k=>ROWS[k][0]+(fx[k].ok?'-ok':'')+':'+encodeURIComponent(fx[k].t)).join('~')}`)};
-  $('#send').onclick=send;
+  $('#send').onclick=send;$('#print').onclick=()=>print();$('#minetel').value=store.get('mine','');
+  $('#minef').onsubmit=e=>{e.preventDefault();store.set('mine',$('#minetel').value.replace(/[^\d+-]/g,'').slice(0,16));fridge();$('#sheet').scrollIntoView({behavior:'smooth',block:'end'})};
   const got=()=>{const n=take();draw();if(n){$('#left').textContent=(n>1?`${WHO[who][0]} 수첩을 받았어요. ${n}칸을 적었어요.`:`${WHO[who][0]} 답이 왔어요. 수첩에 적었어요.`);$('#person').value=who;$('#book').scrollIntoView()}};
   got();addEventListener('hashchange',got);loadSky();
 })();
