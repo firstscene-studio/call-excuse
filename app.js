@@ -84,10 +84,10 @@ function book(){
     const u=el('p','acts');if(url&&x.t!==WELL){const a=el('a','',act);a.href=url(x.t,town==='etc'?'':short(region()));a.target='_blank';a.rel='noopener';u.append(a)}
     const d=btn('',x.t===WELL?'다시 물어보기':'지우기',()=>{setFix(k);if(x.t===WELL){cur=k;draw();$('#ask').scrollIntoView({behavior:'smooth',block:'center'})}});d.setAttribute('aria-label',label+' '+d.textContent);u.append(d);row.append(u);box.append(row)}
 }
-// 첫 화면의 네 칸: 채운 이름, 오늘 물을 칸, 다음 전화에 물을 칸. 며칠 뒤 다시 열 이유가 된다
+// 물어볼 말 아래의 네 칸: 채운 이름, 오늘 물을 칸, 다음 전화에 물을 칸. 며칠 뒤 다시 열 이유가 된다
 function calls(){
   const fx=fixes(),L=live().filter(body),rest=L.filter(k=>!fx[k]&&k!==cur),when=['다음 전화','그다음','마지막'];
-  $('#calls').replaceChildren(...L.map(k=>{const x=fx[k],li=el('li'),b=btn(x?'done':'',ROWS[k][1],()=>{cur=k;draw()});b.append(el('small','',x?x.t:k===cur?'오늘':when[rest.indexOf(k)]));if(k===cur)b.setAttribute('aria-current','step');li.append(b);return li}));
+  $('#calls').replaceChildren(...L.map(k=>{const x=fx[k],li=el('li'),b=btn(x?'done':'',ROWS[k][1],()=>{cur=k;draw();$('#ask').scrollIntoView({behavior:'smooth',block:'center'})});b.append(el('small','',x?x.t:k===cur?'오늘':when[rest.indexOf(k)]));if(k===cur)b.setAttribute('aria-current','step');li.append(b);return li}));
 }
 // 냉장고 종이: 위는 다니시는 병원, 아래는 부모님이 떼어서 자식에게 거는 쪽지. pages.py의 fridge()와 같은 모양
 function strips(){
@@ -161,7 +161,7 @@ function draw(){
   const pre=el('a','plain see',`${p}${ga} 받는 화면 먼저 보기`);pre.href=link+'~try';
   const bars=what&&z?[Names.bars(z.a,'',`${p}${bat(p)?'은':'는'}?`)]:[];if(bars[0])bars[0].title=`막대 하나가 AI가 말한 이름 하나`;
   A.append(tag,el('p','say',say),...bars,el('p','then',b),two,f,pre,w,d);
-  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!L.some(k=>body(k)&&!fx[k])?`네 칸을 다 채웠어요. 오늘은 ${kfor(k)} 물어보세요.`:!(last&&day>0)?'AI 여섯 곳도 모르는 엄마 병원, 무릎부터 물어보세요.'.replace('엄마',p):`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${kfor(k)} 물어보세요.`;
+  const last=Math.max(0,...Object.values(fx).map(x=>x.at)),day=Math.floor((Date.now()-last)/864e5);$('.lead').textContent=!L.some(k=>body(k)&&!fx[k])?`네 칸을 다 채웠어요. 오늘은 ${kfor(k)} 물어보세요.`:!(last&&day>0)?`AI 여섯 곳도 모르는 ${p} 병원, 이렇게 물어보세요.`:`${p}${ke} 물어본 지 ${day}일 됐어요. 오늘은 ${kfor(k)} 물어보세요.`;
   if(e&&e.x){const q=el('details');q.append(el('summary','','AI가 한 말'),el('p','',`${e.x.m}: “${e.x.t}”`));A.append(q)}
 }
 async function loadSky(){

@@ -13,7 +13,7 @@ header{padding:12px 0 14px}
 h1{margin:16px 0 4px;font-size:clamp(50px,16.4vw,96px);line-height:.98;font-weight:900;letter-spacing:-.065em}
 .lead{margin:0;font-size:17px;font-weight:600}
 #who{padding:12px 0 16px;border-top:7px solid var(--rule);font-size:21px;line-height:1.95;font-weight:600}
-select{appearance:none;border:0;border-bottom:3px solid var(--red);border-radius:0;background:none;padding:2px 24px 0 2px;font-weight:900;cursor:pointer;max-width:215px;field-sizing:content;
+select{appearance:none;border:0;border-bottom:3px solid var(--red);border-radius:0;background:none;min-height:44px;padding:2px 24px 0 2px;font-weight:900;cursor:pointer;max-width:215px;field-sizing:content;
 background-image:linear-gradient(45deg,transparent 50%,var(--red) 50%),linear-gradient(-45deg,transparent 50%,var(--red) 50%);background-size:7px 7px;background-position:right 11px center,right 4px center;background-repeat:no-repeat}
 select option{font-weight:400;background:var(--page)}
 /* 오늘 물어볼 한 가지 */
@@ -27,7 +27,7 @@ select option{font-weight:400;background:var(--page)}
 .more{font:700 18px/1.5 'Gowun Batang',serif;color:var(--ink)}
 .tag{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:14px;font-weight:800}
 .tag::after{content:"";order:1;flex:1;border-bottom:2px dotted var(--ink);transform:translateY(-4px)}
-.tag button{order:2;border:0;background:none;padding:8px 0;margin:-8px 0;color:var(--red);font-weight:800;cursor:pointer}
+.tag button{order:2;border:0;background:none;min-height:44px;padding:8px 0;margin:-11px 0;color:var(--red);font-weight:800;cursor:pointer}
 .say{margin:0;font:700 23px/1.5 'Gowun Batang',serif;letter-spacing:-.02em}
 .then{margin:8px 0 0;padding-left:1.4em;text-indent:-1.4em;font:700 23px/1.4 'Gowun Batang',serif;letter-spacing:-.02em}
 .then::before{content:"└ ";color:var(--red);font-weight:800}
@@ -62,7 +62,7 @@ del.ai{text-decoration:line-through 3px var(--red)}
 .acts{display:flex;gap:18px;margin:2px 0 0 65px}
 .acts a,.acts button{padding:9px 0;border:0;background:none;font-weight:800;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .acts button{font-weight:400}
-.empty .plain{margin:0;padding:8px 0}
+.empty .plain{min-height:44px;margin:0;padding:8px 0}
 #give{text-align:center}
 .ink{width:100%;margin-top:18px;border:0;background:var(--ink);color:var(--paper);cursor:pointer}
 #found,#stairs{margin-top:26px;padding-top:16px;border-top:7px solid var(--rule)}
