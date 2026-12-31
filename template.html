@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="{{root}}style.css">
 <style>
-/* 네 번의 전화: 첫 화면에서 다음에 물을 칸을 보여 준다. 나머지 모양은 style.css */
+/* 네 번의 전화: 물어볼 말 아래에서 다음에 물을 칸을 보여 준다. 나머지 모양은 style.css */
+#next{margin:0 -18px;padding:14px 18px;background:var(--page);border-top:1px solid var(--rule)}#next p{margin:0;font-weight:800}
 #calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:12px 0 0;padding:0;list-style:none}
 #calls button{display:block;width:100%;min-height:58px;padding:7px 2px;border:2px solid var(--ink);border-radius:4px;background:none;font-weight:800;line-height:1.25;cursor:pointer}
 #calls small{display:block;overflow:hidden;font-size:13px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
@@ -18,20 +19,22 @@
 #calls .done small{color:var(--red);font:400 20px/1 'Nanum Pen Script',cursive}
 #calls .done[aria-current] small{color:inherit}
 @media(max-width:340px){#calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:720px){#calls button{min-height:72px;font-size:21px}#calls small{font-size:15px}}
+@media(min-width:720px){#next{margin:0 -40px;padding:16px 40px}#calls button{min-height:72px;font-size:21px}#calls small{font-size:15px}}
 </style></head><body data-root="{{root}}" data-town="{{town}}">
 <main>
 <header>
   <p class="spine"><span>가정용</span><span id="week">{{week}}</span></p>
   <h1>전화할 핑계</h1>
-  <p class="lead">AI 여섯 곳도 모르는 엄마 병원, 무릎부터 물어보세요.</p>
-  <ol id="calls" aria-label="네 번의 전화"><li><button type="button" aria-current="step">무릎<small>오늘</small></button></li><li><button type="button">눈<small>다음 전화</small></button></li><li><button type="button">이<small>그다음</small></button></li><li><button type="button">침<small>마지막</small></button></li></ol>
+  <p class="lead">AI 여섯 곳도 모르는 엄마 병원, 이렇게 물어보세요.</p>
 </header>
 <form id="who" onsubmit="return false">
   <label><select id="person" aria-label="누구께 물어보세요?"><option>엄마</option></select></label><span id="ga">가</span> 사시는 데는 <label><select id="town" aria-label="사시는 곳"></select></label>
 </form>
 <p id="note" role="status"></p>
 <section id="ask" aria-live="polite">{{first}}</section>
+<nav id="next" aria-label="네 번의 전화"><p>전화 한 번에 하나씩 물어요</p>
+  <ol id="calls" aria-label="네 번의 전화"><li><button type="button" aria-current="step">무릎<small>오늘</small></button></li><li><button type="button">눈<small>다음 전화</small></button></li><li><button type="button">이<small>그다음</small></button></li><li><button type="button">침<small>마지막</small></button></li></ol>
+</nav>
 <section id="got">
   <form id="fix"><label for="real" id="gotlabel">뭐라고 하세요?</label><div><input id="real" maxlength="24" placeholder="엄마가 말한 이름" autocomplete="off"><button>적기</button></div></form>
   <button id="same" class="plain" type="button">안 아프시대요</button>
