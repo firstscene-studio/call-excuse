@@ -9,4 +9,8 @@ assert loop(q(['genrank.com'],status='error'))==(None,0)
 assert loop(q(['genrank.com'],m='openai/gpt'))==(None,0) # 다른 AI
 r=lambda t,s='ok':{'responses':[{'status':s,'response_text':t}]}
 assert stairs([r('시민로 81, 4층'),r('3~4층, 엘리베이터 있음'),r('1층'),r('엘리트안과의원'),r('5층','error')])==[4,2,1]
+from pages import since
+W={'2026-12-06':[72,0,0],'2026-12-13':[72,24,0],'2026-12-20':[72,70,40]}
+assert since(W)=='12월 6일 주에는 한 곳도 없었는데, 이번 주에는 <b>72곳 중 70곳</b>입니다.'
+assert since({'2026-12-20':[72,70,40]})=='72곳 중 이번 주 <b>70곳</b>입니다.'
 print('통과')

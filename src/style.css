@@ -82,6 +82,10 @@ footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-he
 #proof .red{color:var(--red);font-size:18px}
 #proof p{margin:8px 0 0;font-size:15px}
 .loop{display:block;margin-bottom:6px;color:var(--red);font-size:16px;font-weight:800;line-height:1.45}
+/* 주마다 센 수 */
+#weeks{margin:14px 0 18px;padding:0;list-style:none}
+#found #weeks li{display:grid;grid-template-columns:92px 1fr 48px;align-items:center;gap:8px;margin:0;padding:5px 0;border-bottom:1px solid var(--rule);font-size:15px}
+#weeks span{white-space:nowrap}#weeks i{display:block;height:16px;background:var(--red)}#weeks b{text-align:right;font-size:18px;font-weight:900;white-space:nowrap}
 /* 동네 한 칸씩 찍은 표 */
 #found h3{margin-top:28px;border:0;padding:0;font-size:21px}
 .key{display:flex;flex-wrap:wrap;gap:2px 14px;margin:14px 0 8px!important;padding:0!important;list-style:none;font-weight:700}

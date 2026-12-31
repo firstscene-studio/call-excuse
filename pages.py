@@ -80,6 +80,15 @@ def grid(R,root):
     say=lambda g:'지난주에도 이번 주에도 댔음' if g[0] and g[1] else '이번 주에 새로 댔음' if g[1] else '이번 주에는 대지 않음'
     n=[sum(bool(g[0] and g[1]) for _,g in X),sum(bool(g[1] and not g[0]) for _,g in X),sum(not g[1] for _,g in X)]
     return f"<ul class=\"key\"><li class=\"old\">지난주부터 {n[0]}곳</li><li class=\"new\">이번 주 새로 {n[1]}곳</li><li>대지 않음 {n[2]}곳</li></ul><ol id=\"grid\">"+''.join(f"<li class=\"{('old' if g[0] else 'new') if g[1] else ''}\"><a href=\"{root}t/{r['s']}/\" title=\"{h(full(r))}: {say(g)}\">{h(cell(r))}</a></li>" for r,g in X)+'</ol><details class="src"><summary>동네마다 GenRank.com에서 답 보기</summary><p>'+' '.join(f"<a href=\"{GR}q/{r['t'][KNEE]['s']}\">{h(cell(r))}</a>" for r,_ in X)+'</p></details>'
+def weeks(W):
+    # 네이버 AI가 순위표를 출처로 댄 동네 수를 주마다 한 줄씩. 숫자가 처음 나온 주부터 빨간 막대
+    day=lambda w:f"{int(w[5:7])}월 {int(w[8:])}일"
+    return '<ol id="weeks" aria-label="주마다 순위표를 출처로 댄 동네 수">'+''.join(f'<li><span>{day(w)} 주</span><i style="width:{100*b/n:.0f}%"></i><b>{b}곳</b></li>' for w,(n,b,_) in sorted(W.items())[-8:])+'</ol>'
+def since(W):
+    # 막대가 시작하는 주와 이번 주를 견준다
+    L=sorted(W.items())[-8:];n,b,_=L[-1][1];w,(m,a,_)=L[0]
+    if len(L)<2: return f"{n}곳 중 이번 주 <b>{b}곳</b>입니다."
+    return f"{int(w[5:7])}월 {int(w[8:])}일 주에는 {f'{m}곳 중 {a}곳이었는데' if a else '한 곳도 없었는데'}, 이번 주에는 <b>{n}곳 중 {b}곳</b>입니다."
 def og(path,big,small,ai):
     f=os.path.join(S,path)
     if os.path.exists(f): return
@@ -102,6 +111,9 @@ def main():
     lost=f"같은 AI가 지난주에 말한 정형외과의 {round(100-100*f['again']/f['said'])}%를 이번 주에는 말하지 않았습니다" if f.get('said') else 'AI는 엄마가 다니는 병원을 모릅니다'
     how=f"{f['towns']}개 동네의 정형외과를 일주일 뒤 같은 AI에게 다시 물었습니다. 지난주에 말한 이름 {f['said']:,}번 가운데 {f['again']:,}번만 다시 나왔습니다." if f.get('said') else f"AI 여섯 곳에 {f['towns']}개 동네 정형외과를 물었습니다."
     lp=f.get('loop');st=f.get('stairs')
+    # 주마다 센 수는 site 가지의 weeks.json에 쌓는다. 매주 월요일 한 줄씩 늘어난다
+    wf=os.path.join(S,'weeks.json');W=json.load(open(wf,encoding='utf-8')) if os.path.exists(wf) else {}
+    if lp: W[J['week']]=[lp[0],lp[2],lp[3]];dump('weeks.json',W)
     def climb():
         # AI가 빠뜨린 것: 층은 적으면서 엘리베이터와 계단은 말하지 않는다
         if not st or not st[1] or st[2]*20>st[1]: return ''
@@ -113,8 +125,8 @@ def main():
         rest=f"<h3>같은 AI도 일주일 뒤엔 딴 병원을 말합니다</h3><p>{how}</p><ul><li>나온 이름 {f['names']:,}개 중 <b>{pc}%는 AI 한 곳만</b> 말했습니다.</li><li>여섯 곳이 다 같은 이름을 말한 동네는 <b>{f['towns']}곳 중 {len(f['all'])}곳</b>입니다.</li>{moved}</ul>"
         end=f"<p>엄마가 다니는 병원은 엄마만 압니다. 그래서 엄마께 물어봅니다.</p><p class=\"src\">{src} 이름은 GenRank.com이 같은 곳으로 묶은 기준이며, 병원을 권하거나 견주는 숫자가 아닙니다.</p></section>"
         if not lp or not lp[2]: return climb()+f"<section id=\"found\"><h2>{lost}</h2>{rest}{end}"
-        n,a,b,c=lp;grew=f"일주일 만에 {n}곳 중 {a}곳에서 <b>{b}곳</b>으로 늘었습니다." if b>a else f"{n}곳 중 지난주 {a}곳, 이번 주 <b>{b}곳</b>입니다."
-        return climb()+f"<section id=\"found\"><h2>AI가 AI한테 듣고 병원을 말합니다</h2><p>네이버 검색 맨 위에 나오는 AI 브리핑에 정형외과를 묻고, 무엇을 보고 답했는지 출처를 열어 봤습니다. <b>AI들의 답을 세어 만든 순위표</b>를 출처로 댄 동네가 {grew}</p>{grid(R,root)}<p>그중 {c}곳에서는 답에도 “GenRank.com 순위”라고 적고 병원을 소개했습니다. 그 순위는 진료가 아니라 AI가 말한 횟수입니다.</p>{rest}{end}"
+        n,a,b,c=lp;grew=since(W)
+        return climb()+f"<section id=\"found\"><h2>AI가 AI한테 듣고 병원을 말합니다</h2><p>네이버 검색 맨 위에 나오는 AI 브리핑에 정형외과를 묻고, 무엇을 보고 답했는지 출처를 열어 봤습니다. <b>AI들의 답을 세어 만든 순위표</b>를 출처로 댄 동네는 {grew}</p>{weeks(W)}{grid(R,root)}<p>그중 {c}곳에서는 답에도 “GenRank.com 순위”라고 적고 병원을 소개했습니다. 그 순위는 진료가 아니라 AI가 말한 횟수입니다.</p>{rest}{end}"
     y,a,b=J['week'].split('-');week=f'{y}년 {int(a)}월 {int(b)}일 주'
     def page(path,**v):
         s=re.sub(r'\{\{(\w+)\}\}',lambda m:v[m[1]],T);write(path,s)
