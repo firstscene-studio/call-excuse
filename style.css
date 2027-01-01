@@ -124,6 +124,8 @@ footer{margin-top:26px;border-top:2px solid var(--rule);font-size:13.5px;line-he
 .verdict a{white-space:nowrap}
 /* 좁은 휴대폰: 누를 단추를 위아래로 쌓는다 */
 @media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
+/* 키가 작은 휴대폰(아이폰 SE 1세대 320x568)에서도 보내는 단추가 첫 화면에 보이게 줄인다 */
+@media(max-width:340px) and (max-height:600px){header{padding:8px 0}h1{margin-top:8px;font-size:42px}.lead{font-size:13.5px;white-space:nowrap;letter-spacing:-.05em}#who{padding:4px 0 6px;border-top-width:5px}#ask{padding-top:12px}#ask .say,#ask .then{font-size:19px;line-height:1.35}#ask .src{font-size:12px;margin-top:4px}.two{margin-top:10px}}
 /* 아이폰 아래쪽 막대에 글이 가리지 않게 */
 @supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
 #found details a{display:inline-block;padding:5px 0;margin-right:.55em}
