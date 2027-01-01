@@ -23,6 +23,57 @@
 
 쪽지의 카페, 가수, 예능 이름과 정형외과 개수는 그 주 GenRank.com 답에서 옵니다(`pages.py`의 `strips()`, `src/app.js`의 `strips()`). 매주 말이 바뀌니 다 떼면 새로 뽑습니다. 빈칸은 펜으로 적는 줄로 나옵니다. 앱을 못 쓰시는 부모님께도 닿고, 구급대원이 현관에서 볼 수 있습니다.
 
+## 주소
+
+동네와 질문마다 주소가 따로 있습니다. 첫 화면까지 518쪽이고, **제목 518개와 설명 518개가 모두 다릅니다.** 모두 [sitemap.xml](https://firstscene-studio.github.io/call-excuse/sitemap.xml)에 있고, 만들어진 파일은 [`site` 가지의 `t/`](https://github.com/firstscene-studio/call-excuse/tree/site/t)에서 볼 수 있습니다.
+
+| 주소 | 쪽 수 | 제목 보기 |
+|---|---|---|
+| [`/t/mokpo/`](https://firstscene-studio.github.io/call-excuse/t/mokpo/) | 동네 75 | 전남 목포시 사시는 부모님 병원 수첩 |
+| [`/t/mokpo/knee/`](https://firstscene-studio.github.io/call-excuse/t/mokpo/knee/) | 동네와 질문 436 | 무릎 아프면 어디로 가세요? 목포 정형외과 |
+| [`/t/mokpo/cafe/`](https://firstscene-studio.github.io/call-excuse/t/mokpo/cafe/) | (위에 포함) | 목포 카페 하면 ‘SUKSAN’ 맞아요? |
+| [`/q/singer/`](https://firstscene-studio.github.io/call-excuse/q/singer/) | 전국 질문 6 | 트로트 가수 하면 ‘임영웅’ 맞아요? |
+
+```python
+# pages.py: GenRank.com 응답에 있는 동네(r)와 질문(k)마다 쪽을 하나씩 쓴다
+for r in R:
+    page(f"t/{r['s']}/index.html", title=f'{n} 사시는 부모님 병원 수첩 | 전화할 핑계', ...)
+for r in R:
+    for k,z in r['t'].items(): ask(f"t/{r['s']}/{(BODY.get(k) or ASK[k])[0]}/",k,z,...)
+# 제목이나 설명이 같은 쪽이 있으면 만들기를 멈춘다
+assert len(set(L))==len(L)
+```
+
+## 휴대폰 화면
+
+공개된 주소를 휴대폰 크기 넷으로 열어 잰 값입니다(2027-01-02, Chrome). 어느 크기에서도 옆으로 밀리지 않고, **카톡으로 묻기**가 첫 화면 안에 들어오고, 누르는 곳은 모두 높이 44px 이상입니다.
+
+| 화면 크기 | 옆으로 넘친 폭 | 보내는 단추 아래 끝 | 제목 / 묻는 말 | 제일 낮은 단추 |
+|---|---|---|---|---|
+| 320×568 | 0px | 478px | 42 / 19px | 44px |
+| 375×667 | 0px | 593px | 61.5 / 23px | 44px |
+| 375×812 | 0px | 593px | 61.5 / 23px | 44px |
+| 430×932 | 0px | 575px | 70.5 / 23px | 44px |
+
+부모님이 받는 화면은 적는 칸이 81px, 단추가 87px입니다.
+
+옛 전화번호부에서 가져왔습니다. 누런 종이 `#f6d23c`, 속지 `#fdf6dc`, 활자 `#1b1a17`, 빨간 펜 `#c22a1c` 네 색만 씁니다. 제목은 Gothic A1 900, 묻는 말은 고운바탕 23px, 부모님이 말한 이름만 나눔손글씨 펜입니다. 부모님 화면은 본문 20px, 단추 글씨 27px에 높이 80px 안팎이고 적을 칸은 하나뿐입니다.
+
+배경 그라데이션, 이모지 아이콘, 그림자, 카드 격자는 쓰지 않습니다. 굵은 줄과 점선으로만 나눕니다. 읽는 순서는 물어볼 말 → 카톡으로 묻기 → 다음 전화에 물을 칸 → 답 적기 → 수첩 → 냉장고 종이 → 그 동네의 AI 답입니다. 종이는 폭에 맞춘 단위(`cqw`)로 짜서 휴대폰 미리보기와 A4 인쇄가 같은 모양입니다.
+
+화면은 휴대폰 375px에서 먼저 짰습니다. 340px 아래에서는 단추를 위아래로 쌓고, 720px 위에서는 여백과 글씨를 키웁니다([`src/style.css`](src/style.css)). 공유 창이 없는 브라우저에서는 글을 복사하고 붙여 넣으라고 알립니다.
+
+```css
+/* template.html: 물어볼 말 아래의 네 칸 */
+#calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#calls button{min-height:58px}
+@media(max-width:340px){#calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:720px){#calls button{min-height:72px;font-size:21px}}
+/* src/style.css */
+@media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
+@supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
+```
+
 ## 실행 방법
 
 Python 3.12와 git만 있으면 됩니다. 추가로 설치할 것은 없습니다.
@@ -67,30 +118,11 @@ run: |
   python pages.py                    # 화면 다시 만들기
 ```
 
-## 화면
-
-옛 전화번호부에서 가져왔습니다. 누런 종이 `#f6d23c`, 속지 `#fdf6dc`, 활자 `#1b1a17`, 빨간 펜 `#c22a1c` 네 색만 씁니다. 제목은 Gothic A1 900, 묻는 말은 고운바탕 23px, 부모님이 말한 이름만 나눔손글씨 펜입니다. 부모님 화면은 본문 20px, 단추 글씨 27px에 높이 80px 안팎이고 적을 칸은 하나뿐입니다.
-
-배경 그라데이션, 이모지 아이콘, 그림자, 카드 격자는 쓰지 않습니다. 굵은 줄과 점선으로만 나눕니다. 읽는 순서는 물어볼 말 → 카톡으로 묻기 → 다음 전화에 물을 칸 → 답 적기 → 수첩 → 냉장고 종이 → 그 동네의 AI 답입니다. 종이는 폭에 맞춘 단위(`cqw`)로 짜서 휴대폰 미리보기와 A4 인쇄가 같은 모양입니다.
-
-화면은 휴대폰 375px에서 먼저 짰습니다. 340px 아래에서는 단추를 위아래로 쌓고, 720px 위에서는 여백과 글씨를 키웁니다([`src/style.css`](src/style.css)). 공유 창이 없는 브라우저에서는 글을 복사하고 붙여 넣으라고 알립니다.
-
-```css
-/* template.html: 물어볼 말 아래의 네 칸 */
-#calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-#calls button{min-height:58px}
-@media(max-width:340px){#calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:720px){#calls button{min-height:72px;font-size:21px}}
-/* src/style.css */
-@media(max-width:340px){.two{grid-template-columns:1fr}#who{font-size:18px}.say,.then{font-size:21px}}
-@supports(padding:env(safe-area-inset-bottom)){main{padding-bottom:calc(48px + env(safe-area-inset-bottom))}}
-```
-
 ## 누가, 언제 여나
 
 부모님과 따로 사는 40~50대가 엽니다. 부모님은 70대 이상입니다. 아픈 데가 있냐고 물으면 늘 "없다, 괜찮다"로 끝나고, 막상 급한 일이 생기면 어느 병원에 다니시는지 자식이 모릅니다.
 
-1. 열면 물어볼 말 하나와 보내는 단추가 첫 화면에 바로 나옵니다. 먼저 채우거나 고를 것은 없습니다. 휴대폰 320px 폭에서도 **카톡으로 묻기**가 스크롤 없이 보입니다. "엄마, 목포 정형외과를 AI한테 물어보니까 이름이 18개나 나오더라. 엄마는 무릎 아프면 어디로 가셔?"
+1. 열면 물어볼 말 하나와 보내는 단추가 첫 화면에 바로 나옵니다. 먼저 채우거나 고를 것은 없습니다. 가장 작은 320×568 화면에서도 **카톡으로 묻기**가 스크롤 없이 보입니다. "엄마, 목포 정형외과를 AI한테 물어보니까 이름이 18개나 나오더라. 엄마는 무릎 아프면 어디로 가셔?"
 2. **카톡으로 묻기**를 누르면 그 말과 링크가 함께 갑니다. 전화로 물어도 됩니다.
 3. 부모님은 큰 글씨 화면에서 병원 이름 하나만 적어 답장합니다. 안 아프시면 "요즘은 안 아파"를 누릅니다. 가입도 설치도 없습니다.
 4. 답장에 있는 링크를 누르면 **엄마 병원 수첩**에 저절로 적힙니다.
@@ -137,15 +169,6 @@ run: |
 | Open-Meteo 날씨 | 부모님 동네의 사흘 날씨에서 눈, 비, 추위, 더위를 골라 안부 한마디를 만듦 |
 | Open-Meteo 먼지(CAMS) | PM10 81 이상이거나 PM2.5 36 이상이면 "마스크 써"로 바꿈 |
 | 네이버 지도 | 수첩에 적힌 이름과 동네로 지도와 전화번호를 찾음 |
-
-## 주소
-
-첫 화면 하나에 숨기지 않고 동네와 질문마다 주소가 따로 있습니다. `pages.py`의 `main()`이 동네마다 `t/{동네}/index.html`을, `ask()`가 질문마다 `t/{동네}/{칸}/index.html`을 만들고 제목, 설명, 공유 그림을 쪽마다 따로 넣습니다. 모두 [sitemap.xml](https://firstscene-studio.github.io/call-excuse/sitemap.xml)에 있습니다.
-
-| 주소 | 쪽 수 | 보기 |
-|---|---|---|
-| `/t/{동네}/` | 75 | [목포](https://firstscene-studio.github.io/call-excuse/t/mokpo/) |
-| `/t/{동네}/{칸}/`, `/q/{칸}/` | 442 | [목포 무릎](https://firstscene-studio.github.io/call-excuse/t/mokpo/knee/) |
 
 ## 출처 링크
 

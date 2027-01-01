@@ -148,14 +148,16 @@ def main():
         A6=f"이번에 AI {z['of']}곳이 말한 이름 {len(z['a'])}개 가운데 {sum(c==1 for _,c in z['a'])}개는 한 곳만 말했습니다. <a href=\"{GR}q/{z['s']}\">GenRank.com에서 AI 답 보기</a>, {z['w']} 주 측정." if z else ''
         if k in BODY:
             sl,label,q=BODY[k];place=f'{t} {LEAF[k]}'.strip();ai='';about=place;title=q;desc='다니시는 데 이름만 적어서 답장해 주세요. 가입도 설치도 없습니다.'
+            meta=f"{place}: AI {z['of']}곳에 물으니 이름이 {len(z['a'])}개 나왔고 그중 {sum(c==1 for _,c in z['a'])}개는 한 곳만 말했습니다. 부모님이 다니시는 곳은 여기에 적어 자식에게 답장합니다." if z else f'부모님이 다니시는 {place} 이름을 적어 자식에게 답장하는 쪽입니다. 가입도 설치도 없습니다.'
             n=f"AI에게 {h(place)}를 물어보니 이름이 {many(len(z['a']))} 나왔어요. 다니시는 데는 AI가 몰라요.".replace('한의원를','한의원을') if z else '다니시는 데 이름만 알려 주세요.'
             sec=f'<h1 class="ask">{q}</h1><p class="many">{n}</p><form id="fix">'+FIX.format(l='병원 이름',c=' ink')+'<button id="fine" class="dial line" type="button">요즘은 안 아파</button>'
             fact=A6+' 병원을 권하는 것이 아닙니다. 어디로 가실지는 다니시는 병원이나 의사와 정하세요.'
         else:
-            e=z['top'][0];ai=e['n'];about=ASK[k][1].format(t=t);sl=ASK[k][0];label=f'{t} {LABEL[k]}'.strip();title=f'{about} ‘{ai}’ 맞아요?';desc=f"AI {z['of']}곳 중 {e['c']}곳이 말한 이름입니다. 진짜는 어디인지 누르고 답장으로 알려 주세요."
+            e=z['top'][0];ai=e['n'];about=ASK[k][1].format(t=t);sl=ASK[k][0];label=f'{t} {LABEL[k]}'.strip();title=f'{about} ‘{ai}’ 맞아요?';desc=f"AI {z['of']}곳 중 {e['c']}곳이 말한 이름입니다. 진짜는 어디인지 누르고 답장으로 알려 주세요.";meta=f"{label}: AI {z['of']}곳 중 {e['c']}곳이 말한 이름은 ‘{ai}’입니다. 맞는지 부모님이 누르고, 아니면 진짜 이름을 적어 답장합니다."
             sec=f'<p class="about">{h(about)}</p><h1 class="name">{h(ai)}</h1><p class="many">AI {z["of"]}곳 가운데 {e["c"]}곳이 이렇게 말했어요.</p><h2>{ASK[k][2]}</h2><button id="yes" class="dial ink" type="button">네, 맞아요</button><button id="no" class="dial" type="button">아니요, 따로 있어요</button><form id="fix" hidden>'+FIX.format(l='그럼 이름이 뭐예요?',c='')
             fact=A6+' 많이 말한 순서이며 품질 순위가 아닙니다.'
-        v=dict(title=h(title),desc=h(desc),url=URL+path,img=URL+'og/ask.png',root=root,town=town,k=sl,label=h(label),ai=h(ai),about=h(about),q=sec,week=week,back=back,fact=fact)
+        # 검색에는 동네와 분야가 든 제목과 설명을, 카톡으로 받는 부모님께는 묻는 말(og)을 보여 준다
+        v=dict(title=h(title),desc=h(desc),page=h(f'{title} {place} | 전화할 핑계' if k in BODY else f'{title} | 전화할 핑계'),meta=h(meta),url=URL+path,img=URL+'og/ask.png',root=root,town=town,k=sl,label=h(label),ai=h(ai),about=h(about),q=sec,week=week,back=back,fact=fact)
         write(path+'index.html',re.sub(r'\{\{(\w+)\}\}',lambda m:v[m[1]],A));Q.append(URL+path)
     for r in R:
         for k,z in r['t'].items(): ask(f"t/{r['s']}/{(BODY.get(k) or ASK[k])[0]}/",k,z,'../../../',r['s'],short(r),f"t/{r['s']}/")
@@ -163,6 +165,9 @@ def main():
     for k in BODY: ask(f'q/{BODY[k][0]}/',k,None,'../../') # 재지 않은 동네에서도 물어볼 수 있게
     write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{u}</loc><lastmod>{J["week"]}</lastmod></url>' for u in [URL]+[f"{URL}t/{r['s']}/" for r in R]+Q)+'</urlset>')
     write('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {URL}sitemap.xml\n');write('.nojekyll','')
+    for x in ('<title>','name="description" content="'): # 쪽마다 제목과 설명이 달라야 검색에 따로 실린다
+        L=[open(os.path.join(S,u[len(URL):],'index.html'),encoding='utf-8').read().split(x)[1][:300].split('<' if x[0]=='<' else '"')[0] for u in [URL]+[f"{URL}t/{r['s']}/" for r in R]+Q]
+        assert len(set(L))==len(L),'제목이나 설명이 같은 쪽이 있다'
     assert len(R)>=60,'동네가 너무 적다: 자료를 확인할 것'
     print(len(R)+1,'쪽, 질문',len(Q),'쪽')
 if __name__=='__main__': main()
