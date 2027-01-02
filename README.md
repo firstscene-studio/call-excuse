@@ -25,7 +25,7 @@
 
 ## 주소
 
-동네와 질문마다 주소가 따로 있습니다. 첫 화면까지 518쪽이고, **제목 518개와 설명 518개가 모두 다릅니다.** 모두 [sitemap.xml](https://firstscene-studio.github.io/call-excuse/sitemap.xml)에 있고, 만들어진 파일은 [`site` 가지의 `t/`](https://github.com/firstscene-studio/call-excuse/tree/site/t)에서 볼 수 있습니다.
+동네와 질문마다 주소가 따로 있습니다. 첫 화면까지 518쪽이고, **제목 518개, 설명 518개, 공유 그림 518장이 모두 다릅니다.** 부모님이 카톡에서 먼저 보시는 것이 그림이라, 그 쪽에서 묻는 말을 그림에 크게 적었습니다. 모두 [sitemap.xml](https://firstscene-studio.github.io/call-excuse/sitemap.xml)에 있고, 만들어진 파일은 [`site` 가지의 `t/`](https://github.com/firstscene-studio/call-excuse/tree/site/t)에서 볼 수 있습니다.
 
 | 주소 | 쪽 수 | 제목 보기 |
 |---|---|---|
@@ -40,9 +40,14 @@ for r in R:
     page(f"t/{r['s']}/index.html", title=f'{n} 사시는 부모님 병원 수첩 | 전화할 핑계', ...)
 for r in R:
     for k,z in r['t'].items(): ask(f"t/{r['s']}/{(BODY.get(k) or ASK[k])[0]}/",k,z,...)
-# 제목이나 설명이 같은 쪽이 있으면 만들기를 멈춘다
+# 쪽마다 제목(title), 설명(meta description), 공유 그림(og:image)을 따로 넣는다
+v=dict(page=f'{title} {place} | 전화할 핑계', meta=meta, img=askpic(town,t,k), ...)   # og/mokpo-knee.png
+# 제목이나 설명이 같은 쪽, 없는 그림을 가리키는 쪽이 있으면 만들기를 멈춘다
 assert len(set(L))==len(L)
+assert all(os.path.exists(...) for i in I)
 ```
+
+카톡에 뜨는 그림: [목포 무릎](https://firstscene-studio.github.io/call-excuse/og/mokpo-knee.png) · [목포 카페](https://firstscene-studio.github.io/call-excuse/og/mokpo-cafe.png) · [트로트 가수](https://firstscene-studio.github.io/call-excuse/og/q-singer.png) · [목포 수첩](https://firstscene-studio.github.io/call-excuse/og/mokpo.png)
 
 ## 휴대폰 화면
 

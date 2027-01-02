@@ -96,7 +96,10 @@ def og(path,big,small,ai):
     except (ImportError,OSError): return # 깃허브에서는 그림을 새로 그리지 않는다
     F=lambda n:ImageFont.truetype('C:/Windows/Fonts/malgunbd.ttf',n)
     m=Image.new('RGB',(1200,630),'#f6d23c');d=ImageDraw.Draw(m)
-    d.rectangle((60,70,1140,76),'#1b1a17');d.text((52,90),big,font=F(170),fill='#1b1a17')
+    L=big.split('\n');b=170 if len(L)==1 else 106
+    while max(d.textlength(x,font=F(b)) for x in L)>1080: b-=2
+    d.rectangle((60,70,1140,76),'#1b1a17')
+    for i,x in enumerate(L): d.text((56,(90 if len(L)==1 else 84)+i*120),x,font=F(b),fill='#1b1a17')
     d.rectangle((60,350,1140,372),'#1b1a17');n=60
     while d.textlength(small,font=F(n))>1080: n-=2
     d.text((60,400),small,font=F(n),fill='#1b1a17');d.text((60,500),ai,font=F(56),fill='#c22a1c')
@@ -135,8 +138,14 @@ def main():
         for r in R: G.setdefault(r['p'] or '광역시·도',[]).append(r)
         return ''.join(f"<p><b>{h(g)}</b> "+' '.join(f"<a href=\"{root}t/{r['s']}/\">{h(r['n'])}</a>" for r in sorted(G[g],key=lambda r:r['n']))+'</p>' for g in sorted(G))
     og('og/home.png','전화할 핑계','무릎 아프면 어디로 가셔?','엄마 병원 수첩을 채워 보세요')
-    og('og/ask.png','어디로 가세요?','이름만 적어서 답장하시면 됩니다','가입도 설치도 없어요')
-    pic=lambda s:URL+('og/'+s if os.path.exists(os.path.join(S,'og',s)) else 'og/home.png')
+    # 카톡에 뜨는 그림도 동네와 질문마다 따로 둔다. 새로 생긴 동네는 그림을 그리기 전까지 전국 질문 그림을 쓴다
+    pic=lambda *L:URL+next('og/'+x for x in (*L,'home.png') if os.path.exists(os.path.join(S,'og',x)))
+    def askpic(town,t,k):
+        # 이름은 매주 바뀌니 그림에는 적지 않는다
+        sl=(BODY.get(k) or ASK[k])[0];f=f"{town or 'q'}-{sl}.png"
+        if k in BODY: a,b=BODY[k][2].split(' 어디');big=f'{a}\n어디{b}';small=f'{t}에서 다니시는 데 이름만 적어 주세요' if t else '다니시는 데 이름만 적어 주세요'
+        else: big=ASK[k][1].format(t=t).strip()+'\n'+{'singer':'누구예요?','show':'뭐예요?'}.get(sl,'어디예요?');small='이름만 적어서 답장하시면 됩니다'
+        og('og/'+f,big,small,'가입도 설치도 없어요');return pic(f,f'q-{sl}.png')
     m=next(r for r in R if r['s']=='mokpo')
     page('index.html',title='전화할 핑계 | 부모님께 물어서 채우는 병원 수첩',desc='따로 사는 부모님이 어느 병원에 다니시는지, 무릎부터 하나씩 카톡이나 전화로 물어보고 수첩에 모읍니다. 급할 때 형제가 같이 봅니다.',url=URL,img=URL+'og/home.png',root='./',town='',week=week,first=line(m),sample=sample(m),proof=proof(m),fridge=fridge(m,J['nat'],week),names=found('./'),towns=towns('./'))
     for r in R:
@@ -157,8 +166,9 @@ def main():
             sec=f'<p class="about">{h(about)}</p><h1 class="name">{h(ai)}</h1><p class="many">AI {z["of"]}곳 가운데 {e["c"]}곳이 이렇게 말했어요.</p><h2>{ASK[k][2]}</h2><button id="yes" class="dial ink" type="button">네, 맞아요</button><button id="no" class="dial" type="button">아니요, 따로 있어요</button><form id="fix" hidden>'+FIX.format(l='그럼 이름이 뭐예요?',c='')
             fact=A6+' 많이 말한 순서이며 품질 순위가 아닙니다.'
         # 검색에는 동네와 분야가 든 제목과 설명을, 카톡으로 받는 부모님께는 묻는 말(og)을 보여 준다
-        v=dict(title=h(title),desc=h(desc),page=h(f'{title} {place} | 전화할 핑계' if k in BODY else f'{title} | 전화할 핑계'),meta=h(meta),url=URL+path,img=URL+'og/ask.png',root=root,town=town,k=sl,label=h(label),ai=h(ai),about=h(about),q=sec,week=week,back=back,fact=fact)
+        v=dict(title=h(title),desc=h(desc),page=h(f'{title} {place} | 전화할 핑계' if k in BODY else f'{title} | 전화할 핑계'),meta=h(meta),url=URL+path,img=askpic(town,t,k),root=root,town=town,k=sl,label=h(label),ai=h(ai),about=h(about),q=sec,week=week,back=back,fact=fact)
         write(path+'index.html',re.sub(r'\{\{(\w+)\}\}',lambda m:v[m[1]],A));Q.append(URL+path)
+    for k in BODY: askpic('','',k)
     for r in R:
         for k,z in r['t'].items(): ask(f"t/{r['s']}/{(BODY.get(k) or ASK[k])[0]}/",k,z,'../../../',r['s'],short(r),f"t/{r['s']}/")
     for k in ('trot','variety'): ask(f'q/{ASK[k][0]}/',k,J['nat'][k],'../../')
@@ -168,6 +178,9 @@ def main():
     for x in ('<title>','name="description" content="'): # 쪽마다 제목과 설명이 달라야 검색에 따로 실린다
         L=[open(os.path.join(S,u[len(URL):],'index.html'),encoding='utf-8').read().split(x)[1][:300].split('<' if x[0]=='<' else '"')[0] for u in [URL]+[f"{URL}t/{r['s']}/" for r in R]+Q]
         assert len(set(L))==len(L),'제목이나 설명이 같은 쪽이 있다'
+    I=[open(os.path.join(S,u[len(URL):],'index.html'),encoding='utf-8').read().split('og:image" content="')[1].split('"')[0] for u in [URL]+[f"{URL}t/{r['s']}/" for r in R]+Q]
+    assert all(os.path.exists(os.path.join(S,i[len(URL):])) for i in I),'없는 공유 그림을 가리키는 쪽이 있다'
+    print('공유 그림',len(set(I)),'장 /',len(I),'쪽')
     assert len(R)>=60,'동네가 너무 적다: 자료를 확인할 것'
     print(len(R)+1,'쪽, 질문',len(Q),'쪽')
 if __name__=='__main__': main()
